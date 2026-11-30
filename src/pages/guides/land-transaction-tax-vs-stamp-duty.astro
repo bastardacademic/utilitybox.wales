@@ -1,0 +1,129 @@
+---
+import GuideLayout from '../../components/GuideLayout.astro';
+import { calculateLtt, LTT_RATES, LTT_RATES_CHECKED } from '../../utils/ltt';
+import {
+  calculateSdlt,
+  SDLT_RATES_CHECKED,
+  SDLT_STANDARD,
+  SDLT_FIRST_TIME_BUYER,
+  SDLT_FIRST_TIME_BUYER_MAX_PRICE,
+  SDLT_ADDITIONAL_SURCHARGE
+} from '../../utils/sdlt';
+import { GUIDES } from '../../utils/guides';
+
+const guide = GUIDES.find((g) => g.path === '/guides/land-transaction-tax-vs-stamp-duty/')!;
+
+const PRICES = [150_000, 200_000, 250_000, 300_000, 350_000, 400_000, 500_000, 750_000, 1_000_000];
+const rows = PRICES.map((price) => ({
+  price,
+  walesMain: calculateLtt(price, 'residential').total,
+  englandStandard: calculateSdlt(price, 'standard'),
+  englandFirstTime: calculateSdlt(price, 'first-time'),
+  walesHigher: calculateLtt(price, 'higher').total,
+  englandAdditional: calculateSdlt(price, 'additional')
+}));
+
+// Prices in the table where a main-home buyer pays less in Wales than at England's standard rates.
+const walesCheaper = rows.filter((r) => r.walesMain < r.englandStandard).map((r) => r.price);
+const englandCheaper = rows.filter((r) => r.walesMain > r.englandStandard).map((r) => r.price);
+const same = rows.filter((r) => r.walesMain === r.englandStandard).map((r) => r.price);
+const walesCheaperExtra = rows.filter((r) => r.walesHigher < r.englandAdditional).map((r) => r.price);
+const englandCheaperExtra = rows.filter((r) => r.walesHigher > r.englandAdditional).map((r) => r.price);
+
+const gbp = (n: number) => n.toLocaleString('en-GB', { style: 'currency', currency: 'GBP', maximumFractionDigits: 0 });
+const gbp0 = (n: number) => `£${n.toLocaleString('en-GB')}`;
+// "£1, £2 and £3"
+const list = (xs: number[]) => {
+  const t = xs.map(gbp0);
+  return t.length < 2 ? t.join('') : `${t.slice(0, -1).join(', ')} and ${t[t.length - 1]}`;
+};
+const bandsText = (bands: { upTo: number; rate: number }[]) =>
+  bands.map((b, i) => (b.upTo === Infinity ? `${b.rate}% above ${gbp0(bands[i - 1].upTo)}` : `${b.rate}% up to ${gbp0(b.upTo)}`)).join(', ');
+---
+
+<GuideLayout
+  title={guide.title}
+  description={guide.description}
+  group={guide.group}
+  tool={{ href: '/tools/land-transaction-tax/', label: 'Land Transaction Tax Calculator' }}
+  sourceNote={`Welsh rates from the Welsh Government Land Transaction Tax rates page, checked on ${LTT_RATES_CHECKED}. English rates from the GOV.UK Stamp Duty Land Tax residential rates page, read on ${SDLT_RATES_CHECKED}; that page does not show the date the rates apply from. The comparison leaves out the 2% stamp duty surcharge for buyers who are not UK resident, and all reliefs except first-time buyer relief. For guidance only.`}
+>
+  <p class="answer">
+    Wales and England tax home purchases in the same way, in bands, but the bands and rates are different. In the table
+    below, a buyer of their only home pays less in Wales at {list(walesCheaper)}{same.length > 0 && <>, the same at {list(same)}</>},
+    and less in England at {englandCheaper.length ? list(englandCheaper) : 'none of the prices'}. First-time buyers in
+    England get a relief that Wales does not have.
+  </p>
+
+  <h2>Which tax applies</h2>
+  <p>
+    Land Transaction Tax (LTT) applies to land and property in Wales, and the Welsh Revenue Authority collects it. Stamp
+    Duty Land Tax (SDLT) applies in England and Northern Ireland, and HMRC collects it. The tax depends on where the property
+    is, not where you live.
+  </p>
+
+  <h2>The rates side by side</h2>
+  <ul>
+    <li><strong>Wales, main rates:</strong> {bandsText(LTT_RATES.residential.bands)}.</li>
+    <li><strong>England, standard rates:</strong> {bandsText(SDLT_STANDARD)}.</li>
+    <li>
+      <strong>England, first-time buyers:</strong> {bandsText(SDLT_FIRST_TIME_BUYER)}. The relief is lost completely above
+      {gbp0(SDLT_FIRST_TIME_BUYER_MAX_PRICE)}. <strong>Wales</strong> has no first-time buyer relief.
+    </li>
+    <li><strong>Wales, higher rates for an additional home:</strong> {bandsText(LTT_RATES.higher.bands)}.</li>
+    <li><strong>England, additional homes:</strong> the standard rates plus {SDLT_ADDITIONAL_SURCHARGE}% in every band.</li>
+  </ul>
+
+  <h2>Tax on common prices</h2>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th scope="col">Price</th>
+          <th scope="col" class="num">Wales, main</th>
+          <th scope="col" class="num">England, standard</th>
+          <th scope="col" class="num">England, first-time buyer</th>
+          <th scope="col" class="num">Wales, additional home</th>
+          <th scope="col" class="num">England, additional home</th>
+        </tr>
+      </thead>
+      <tbody>
+        {rows.map((r) => (
+          <tr>
+            <th scope="row">{gbp0(r.price)}</th>
+            <td class="num">{gbp(r.walesMain)}</td>
+            <td class="num">{gbp(r.englandStandard)}</td>
+            <td class="num">{gbp(r.englandFirstTime)}</td>
+            <td class="num">{gbp(r.walesHigher)}</td>
+            <td class="num">{gbp(r.englandAdditional)}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+
+  <h2>What the table shows</h2>
+  <ul>
+    <li>
+      Wales starts taxing a main home at £225,000, and England at £125,000. That is why lower-priced homes usually cost less
+      in tax in Wales, unless the buyer is a first-time buyer in England.
+    </li>
+    <li>
+      Wales charges 6% on the part of the price from £225,000 to £400,000, and 7.5% above that. England charges 2% from
+      £125,000 to £250,000, and then 5% up to £925,000. The higher Welsh rates catch up as the price rises, so in the table
+      the Welsh tax is higher from {gbp0(englandCheaper[0])}.
+    </li>
+    <li>
+      For additional homes, Wales has its own table of higher rates, and England adds {SDLT_ADDITIONAL_SURCHARGE}% to every
+      band. In the table, the Welsh tax on an additional home is lower at {list(walesCheaperExtra)}, and higher at
+      {` ${list(englandCheaperExtra)}`}.
+    </li>
+  </ul>
+
+  <p>
+    Worked examples for Wales: <a href="/guides/land-transaction-tax-on-200000/">£200,000</a>,
+    <a href="/guides/land-transaction-tax-on-250000/">£250,000</a>,
+    <a href="/guides/land-transaction-tax-on-300000/">£300,000</a> and
+    <a href="/guides/land-transaction-tax-on-400000/">£400,000</a>.
+  </p>
+</GuideLayout>

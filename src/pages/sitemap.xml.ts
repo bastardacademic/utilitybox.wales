@@ -1,4 +1,5 @@
 import type { APIRoute } from 'astro';
+import { GUIDES } from '../utils/guides';
 
 const SITE = 'https://utilitybox.wales';
 
@@ -61,7 +62,9 @@ const PAGES: { path: string; priority: string; changefreq: string }[] = [
   { path: '/tools/excel-cheatsheet/', priority: '0.7', changefreq: 'monthly' },
   { path: '/tools/sql-cheatsheet/', priority: '0.7', changefreq: 'monthly' },
   { path: '/tools/dice-roller/', priority: '0.8', changefreq: 'monthly' },
-  { path: '/tools/card-randomiser/', priority: '0.7', changefreq: 'monthly' }
+  { path: '/tools/card-randomiser/', priority: '0.7', changefreq: 'monthly' },
+  { path: '/guides/', priority: '0.6', changefreq: 'monthly' },
+  ...GUIDES.map((g) => ({ path: g.path, priority: '0.6', changefreq: 'monthly' }))
 ];
 
 export const GET: APIRoute = () => {

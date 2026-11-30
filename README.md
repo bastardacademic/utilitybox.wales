@@ -140,11 +140,15 @@ src/
     timestamp.ts                             Unix timestamp conversion
     htmlEntities.ts                           HTML entity encode/decode
     seo.ts               JSON-LD structured-data helper for tool pages
+    guides.ts            List of the /guides/ answer pages (prices and salaries covered)
+    sdlt.ts              English Stamp Duty Land Tax rates, used only on the LTT comparison guide
     faq.ts                Shared types and cross-links for the standalone FAQ pages
     shareLink.ts          Read/write tool state as URL query params
   pages/
     404.astro          Custom not-found page
     faq/*.astro        Standalone FAQ pages: site-wide, UK money & budgeting, developer & networking
+    guides/*.astro     Answer pages: LTT on common prices, LTT vs stamp duty, take-home pay on common salaries.
+                       Figures are calculated at build time from the same code as the calculators.
     privacy.astro     Privacy policy
     terms.astro        Terms of Use
     sitemap.xml.ts     Hand-rolled sitemap endpoint (no extra dependency)
