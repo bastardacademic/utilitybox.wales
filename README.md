@@ -14,6 +14,7 @@ Free online calculators and everyday utility tools, built with [Astro](https://a
 - Tip calculator (tip amount, total, per-person split)
 - Loan/mortgage repayment calculator (monthly payment, total interest)
 - Budget calculator (monthly income vs spending, compared with the 50/30/20 guideline)
+- Land Transaction Tax calculator for Wales (main residential, higher residential and non-residential rates, band by band)
 
 **Networking**
 - CIDR / subnet calculator (network & broadcast address, host ranges, subnet splitting)
@@ -74,7 +75,7 @@ Free online calculators and everyday utility tools, built with [Astro](https://a
 src/
   components/
     calculators/    Scientific, Currency, Measurements, UKSalary, NetworkCalc, Ipv6Calculator, BandwidthCalculator,
-                       PercentageCalculator, VatCalculator, TipCalculator, LoanCalculator, BudgetCalculator
+                       PercentageCalculator, VatCalculator, TipCalculator, LoanCalculator, BudgetCalculator, LttCalculator
     tools/           WordUnscrambler, WordBuilder, RandomString, UuidGenerator, LoremIpsum,
                        JsonFormatter, RegexTester, DiffViewer, Base64Tool, JwtDecoder, CronParser,
                        HttpStatusReference, PortReference, MacFormatter, IpConverter, DnsLookup, DnsRecordReference, StatusChecker, DiceRoller, CardRandomiser,
@@ -115,6 +116,7 @@ src/
     cron.ts                    Cron parsing, next-run calc, plain-language summary
     finance.ts                  Percentage, VAT, tip, and loan repayment math
     budget.ts                    Monthly budget maths + 50/30/20 comparison
+    ltt.ts                        Welsh Land Transaction Tax rate tables and calculation (update when gov.wales changes the rates)
     httpStatus.ts                 HTTP status code reference data
     ports.ts                       Common port number reference data
     mac.ts                          MAC address validation/formatting

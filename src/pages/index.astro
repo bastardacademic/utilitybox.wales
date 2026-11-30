@@ -13,7 +13,8 @@ const toolGroups = [
       { href: '/tools/vat', name: 'VAT Calculator', description: 'Add or remove UK VAT at any rate.' },
       { href: '/tools/tip', name: 'Tip Calculator', description: 'Work out the tip and split the bill between people.' },
       { href: '/tools/loan', name: 'Loan Repayment Calculator', description: 'Monthly payment, total repaid and total interest on a loan.' },
-      { href: '/tools/budget', name: 'Budget Calculator', description: 'See what is left each month and compare against the 50/30/20 rule.' }
+      { href: '/tools/budget', name: 'Budget Calculator', description: 'See what is left each month and compare against the 50/30/20 rule.' },
+      { href: '/tools/land-transaction-tax', name: 'Land Transaction Tax Calculator', description: 'Work out Welsh LTT on a home, a second home or a commercial property.' }
     ]
   },
   {
@@ -106,7 +107,7 @@ const itemListSchema = {
 };
 ---
 
-<Layout title="UtilityBox" description="Free online calculators and everyday utility tools — no sign-up required.">
+<Layout title="Free UK Calculators and Online Tools" description="Free UK calculators and online tools: take-home pay, Welsh Land Transaction Tax, VAT, budgets, plus developer, networking and word tools. No sign-up, and they run in your browser.">
   <script type="application/ld+json" set:html={JSON.stringify(websiteSchema)} />
   <script type="application/ld+json" set:html={JSON.stringify(itemListSchema)} />
   <section class="hero">

@@ -37,6 +37,7 @@ const PAGES: { path: string; priority: string; changefreq: string }[] = [
   { path: '/tools/tip/', priority: '0.7', changefreq: 'monthly' },
   { path: '/tools/loan/', priority: '0.7', changefreq: 'monthly' },
   { path: '/tools/budget/', priority: '0.8', changefreq: 'monthly' },
+  { path: '/tools/land-transaction-tax/', priority: '0.8', changefreq: 'monthly' },
   { path: '/tools/http-status/', priority: '0.7', changefreq: 'monthly' },
   { path: '/tools/port-lookup/', priority: '0.7', changefreq: 'monthly' },
   { path: '/tools/mac-address/', priority: '0.7', changefreq: 'monthly' },

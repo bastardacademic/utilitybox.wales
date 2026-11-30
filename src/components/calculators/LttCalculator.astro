@@ -1,0 +1,196 @@
+---
+import { LTT_RATES } from '../../utils/ltt';
+---
+
+<div class="ltt-tool">
+  <div class="field">
+    <label class="label" for="ltt-price">Purchase price (£)</label>
+    <input id="ltt-price" class="input" type="number" min="0" step="1000" value="300000" inputmode="numeric" />
+  </div>
+
+  <fieldset class="ltt-type">
+    <legend class="label">Type of purchase</legend>
+    {Object.entries(LTT_RATES).map(([value, table], i) => (
+      <label>
+        <input type="radio" name="ltt-type" value={value} checked={i === 0} />
+        {table.label}
+      </label>
+    ))}
+  </fieldset>
+
+  <p class="ltt-hint" id="ltt-hint"></p>
+
+  <div class="field">
+    <div class="result-row">
+      <span class="label">Result</span>
+      <div class="result-actions">
+        <button type="button" class="copy-btn" id="ltt-share">🔗 Share</button>
+        <button type="button" class="copy-btn" id="ltt-copy">Copy summary</button>
+      </div>
+    </div>
+    <div class="result-box" id="ltt-result" aria-live="polite"></div>
+  </div>
+
+  <div class="ltt-table-wrap">
+    <table id="ltt-table">
+      <caption class="visually-hidden">Land Transaction Tax by band</caption>
+      <thead>
+        <tr><th scope="col">Band</th><th scope="col">Rate</th><th scope="col">Tax</th></tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+  </div>
+</div>
+
+<script>
+  import { calculateLtt, LTT_RATES, type LttPropertyType } from '../../utils/ltt';
+  import { getShareParams, copyShareLink } from '../../utils/shareLink';
+
+  const priceInput = document.getElementById('ltt-price') as HTMLInputElement;
+  const hint = document.getElementById('ltt-hint') as HTMLElement;
+  const result = document.getElementById('ltt-result') as HTMLElement;
+  const tbody = document.querySelector('#ltt-table tbody') as HTMLElement;
+  const copyBtn = document.getElementById('ltt-copy') as HTMLButtonElement;
+  const shareBtn = document.getElementById('ltt-share') as HTMLButtonElement;
+  const typeRadios = document.querySelectorAll<HTMLInputElement>('input[name="ltt-type"]');
+
+  const gbp = new Intl.NumberFormat('en-GB', { style: 'currency', currency: 'GBP' });
+  const whole = new Intl.NumberFormat('en-GB', { style: 'currency', currency: 'GBP', maximumFractionDigits: 0 });
+
+  const HINTS: Record<LttPropertyType, string> = {
+    residential: 'For a home that will be your only residential property, or that replaces your main home.',
+    higher: 'Usually applies if you will own more than one home after the purchase (for example a second home or buy-to-let), or if a company buys the property.',
+    'non-residential': 'For commercial property, agricultural land, and purchases that mix residential and non-residential parts.',
+  };
+
+  let lastSummary = '';
+
+  function getType(): LttPropertyType {
+    return (document.querySelector<HTMLInputElement>('input[name="ltt-type"]:checked')?.value as LttPropertyType) ?? 'residential';
+  }
+
+  function bandLabel(from: number, upTo: number): string {
+    if (upTo === Infinity) return `Over ${whole.format(from)}`;
+    if (from === 0) return `Up to ${whole.format(upTo)}`;
+    return `${whole.format(from + 1)} to ${whole.format(upTo)}`;
+  }
+
+  function update() {
+    const type = getType();
+    hint.textContent = HINTS[type];
+    const price = parseFloat(priceInput.value);
+
+    if (Number.isNaN(price) || price < 0) {
+      result.textContent = 'Enter a purchase price of £0 or more';
+      result.classList.add('error');
+      tbody.replaceChildren();
+      lastSummary = '';
+      return;
+    }
+
+    const r = calculateLtt(price, type);
+    const table = LTT_RATES[type];
+    result.classList.remove('error');
+    result.innerHTML =
+      `Land Transaction Tax: <strong>${gbp.format(r.total)}</strong><br>` +
+      `Effective rate: <strong>${r.effectiveRate.toFixed(2)}%</strong> of ${gbp.format(price)}<br>` +
+      `<span class="ltt-rates-note">${table.label}, rates from ${table.from}</span>`;
+
+    tbody.replaceChildren(
+      ...r.bands.map((b) => {
+        const tr = document.createElement('tr');
+        if (b.taxable === 0) tr.className = 'ltt-unused';
+        for (const text of [bandLabel(b.from, b.upTo), `${b.rate}%`, gbp.format(b.tax)]) {
+          const td = document.createElement('td');
+          td.textContent = text;
+          tr.append(td);
+        }
+        return tr;
+      }),
+    );
+
+    lastSummary = [
+      `Land Transaction Tax (Wales) on ${gbp.format(price)}`,
+      `${table.label}, rates from ${table.from}`,
+      ...r.bands.filter((b) => b.taxable > 0).map((b) => `${bandLabel(b.from, b.upTo)} at ${b.rate}%: ${gbp.format(b.tax)}`),
+      `Total: ${gbp.format(r.total)} (${r.effectiveRate.toFixed(2)}%)`,
+    ].join('\n');
+  }
+
+  priceInput.addEventListener('input', update);
+  typeRadios.forEach((radio) => radio.addEventListener('change', update));
+
+  copyBtn.addEventListener('click', async () => {
+    if (!lastSummary) return;
+    try {
+      await navigator.clipboard.writeText(lastSummary);
+      const original = copyBtn.textContent;
+      copyBtn.textContent = 'Copied!';
+      setTimeout(() => { copyBtn.textContent = original; }, 1500);
+    } catch {
+      // Clipboard API unavailable: do nothing.
+    }
+  });
+
+  shareBtn.addEventListener('click', () => {
+    copyShareLink({ price: priceInput.value, type: getType() }, shareBtn);
+  });
+
+  // Pre-fill from a shared link, for example ?price=300000&type=higher
+  (function restoreFromShareLink() {
+    const params = getShareParams();
+    const price = params.get('price');
+    if (price !== null && !Number.isNaN(parseFloat(price))) priceInput.value = price;
+    const type = params.get('type');
+    if (type && type in LTT_RATES) {
+      typeRadios.forEach((radio) => { radio.checked = radio.value === type; });
+    }
+  })();
+
+  update();
+</script>
+
+<style>
+  .ltt-tool {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+  }
+  .ltt-tool .field { margin-bottom: 0; }
+
+  .ltt-type {
+    border: 0;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+  }
+  .ltt-type label {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .ltt-hint {
+    margin: 0;
+    color: var(--color-text-muted);
+    font-size: 0.9rem;
+  }
+
+  #ltt-result { line-height: 1.8; }
+  #ltt-result :global(.ltt-rates-note) {
+    color: var(--color-text-muted);
+    font-size: 0.85rem;
+  }
+
+  .ltt-table-wrap { overflow-x: auto; }
+  /* The script creates the rows, so the td selectors must be :global. */
+  #ltt-table :global(td:nth-child(2)),
+  #ltt-table th:nth-child(2),
+  #ltt-table :global(td:nth-child(3)),
+  #ltt-table th:nth-child(3) { text-align: right; white-space: nowrap; }
+  #ltt-table :global(tr.ltt-unused) { color: var(--color-text-muted); }
+</style>

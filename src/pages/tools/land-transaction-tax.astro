@@ -1,0 +1,111 @@
+---
+import ToolLayout from '../../components/ToolLayout.astro';
+import LttCalculator from '../../components/calculators/LttCalculator.astro';
+import { toolSchema, faqSchema } from '../../utils/seo';
+import { LTT_RATES_CHECKED, LTT_SOURCE_URL } from '../../utils/ltt';
+
+const description =
+  'Free Land Transaction Tax calculator for Wales. Work out LTT on a home, a second home or buy-to-let, or a commercial property, with the tax shown band by band.';
+
+const faqs = [
+  {
+    question: 'What is Land Transaction Tax?',
+    answer:
+      'Land Transaction Tax (LTT) is the tax you pay when you buy land or property in Wales. It replaced Stamp Duty Land Tax in Wales on 1 April 2018, and the Welsh Revenue Authority collects it. England and Northern Ireland still use Stamp Duty Land Tax, and Scotland uses Land and Buildings Transaction Tax.'
+  },
+  {
+    question: 'How is Land Transaction Tax calculated?',
+    answer:
+      'LTT uses bands. Each rate applies only to the part of the price inside its band, not to the whole price. For example, a £300,000 home at the main residential rates pays 0% on the first £225,000 and 6% on the remaining £75,000, which is £4,500.'
+  },
+  {
+    question: 'Is there first-time buyer relief in Wales?',
+    answer:
+      'No. The Welsh Government guidance says there is no first-time buyers\' relief in Wales. Instead, the main residential rates start at 0% on the first £225,000 for every buyer who does not own another home.'
+  },
+  {
+    question: 'When do the higher residential rates apply?',
+    answer:
+      'The higher rates usually apply when you will own more than one home after the purchase, for example a second home or a buy-to-let, and when a company buys residential property. There are exceptions, for example when you replace your main home. The rules are detailed, so check the Welsh Revenue Authority guidance or ask your conveyancer if you are not sure.'
+  },
+  {
+    question: 'When do I have to pay Land Transaction Tax?',
+    answer:
+      'The Welsh Government guidance says the LTT return is due within 30 days of the day after completion (or the other effective date of the transaction). The tax is due by the same date.'
+  },
+  {
+    question: 'Does this calculator cover leases?',
+    answer:
+      'It covers the purchase price (or lease premium) only. It does not calculate LTT on the rent of a new non-residential lease, which uses a separate net present value calculation. Use the Welsh Revenue Authority calculator for leases.'
+  }
+];
+
+const schema = [
+  toolSchema({ name: 'Land Transaction Tax Calculator (Wales)', description, path: '/tools/land-transaction-tax/' }),
+  faqSchema(faqs)
+];
+---
+
+<ToolLayout
+  title="Land Transaction Tax Calculator (Wales)"
+  description={description}
+  category="Calculators"
+  schema={schema}
+  relatedTools={[
+    { href: '/tools/loan/', label: 'Loan / Mortgage Repayment Calculator' },
+    { href: '/tools/uk-salary/', label: 'UK Salary Calculator' },
+    { href: '/tools/budget/', label: 'Budget Calculator' }
+  ]}
+>
+  <LttCalculator />
+
+  <Fragment slot="sidebar">
+    <div class="card side-card">
+      <h3>Rates used</h3>
+      <p>
+        Rates from the <a href={LTT_SOURCE_URL} rel="noopener noreferrer" target="_blank">Welsh Government LTT rates page</a>,
+        checked on {LTT_RATES_CHECKED}. If the rates change, the official page is correct and this calculator may not be.
+      </p>
+    </div>
+    <div class="card side-card">
+      <h3>For guidance only</h3>
+      <p>
+        This calculator does not cover reliefs, linked transactions or lease rent. Your conveyancer or the Welsh Revenue
+        Authority gives the figure you must pay.
+      </p>
+    </div>
+  </Fragment>
+
+  <Fragment slot="content">
+    <section class="tool-content">
+      <h2>How Land Transaction Tax works</h2>
+      <p>
+        Land Transaction Tax is charged in slices, like income tax. The price is divided into bands, and each band has its
+        own rate. You pay each rate only on the part of the price that falls inside that band. There are three sets of
+        rates: the main residential rates, the higher residential rates for additional homes and company purchases, and
+        the non-residential rates, which also apply to mixed-use property.
+      </p>
+
+      <h2>Worked examples on a £300,000 purchase</h2>
+      <p>
+        <strong>Main residential rates:</strong> 0% on the first £225,000, then 6% on the £75,000 above it. The tax is £4,500.
+      </p>
+      <p>
+        <strong>Higher residential rates:</strong> 5% on the first £180,000 (£9,000), 8.5% on the next £70,000 (£5,950),
+        and 10% on the last £50,000 (£5,000). The tax is £19,950.
+      </p>
+      <p>
+        <strong>Non-residential rates:</strong> 0% on the first £225,000, 1% on the next £25,000 (£250), and 5% on the last
+        £50,000 (£2,500). The tax is £2,750.
+      </p>
+
+      <h2>Frequently asked questions</h2>
+      {faqs.map((faq) => (
+        <div class="faq-item">
+          <h3>{faq.question}</h3>
+          <p>{faq.answer}</p>
+        </div>
+      ))}
+    </section>
+  </Fragment>
+</ToolLayout>
