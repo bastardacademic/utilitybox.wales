@@ -13,12 +13,16 @@ export function buildShareUrl(params: Record<string, string>): string {
 }
 
 /** Copies a shareable link built from `params` to the clipboard, with brief button feedback. */
-export async function copyShareLink(params: Record<string, string>, button: HTMLButtonElement): Promise<void> {
+export async function copyShareLink(
+  params: Record<string, string>,
+  button: HTMLButtonElement,
+  copiedLabel = 'Link copied!'
+): Promise<void> {
   const url = buildShareUrl(params);
   try {
     await navigator.clipboard.writeText(url);
     const original = button.textContent;
-    button.textContent = 'Link copied!';
+    button.textContent = copiedLabel;
     setTimeout(() => {
       button.textContent = original;
     }, 1500);

@@ -1,93 +1,97 @@
 ---
+import { SALARY_UI, type Lang } from '../../i18n/strings';
+import type { TaxRegion } from '../../utils/calculators';
+
+interface Props {
+  lang?: Lang;
+  /** Tax region selected when the page opens. */
+  region?: TaxRegion;
+}
+
+const { lang = 'en', region = 'england-ni' } = Astro.props;
+const t = SALARY_UI[lang];
 ---
 
 <div class="salary-calc">
   <div class="salary-grid">
     <div class="field">
-      <label class="label" for="salary-gross">Gross annual salary (£)</label>
+      <label class="label" for="salary-gross">{t.gross}</label>
       <input id="salary-gross" class="input" type="number" min="0" step="any" value="35000" />
     </div>
 
     <div class="field">
-      <label class="label" for="salary-pension">Pension contribution (%)</label>
+      <label class="label" for="salary-pension">{t.pension}</label>
       <input id="salary-pension" class="input" type="number" min="0" max="100" step="0.5" value="0" />
     </div>
 
     <div class="field">
-      <label class="label" for="salary-loan">Student loan plan</label>
+      <label class="label" for="salary-loan">{t.loan}</label>
       <select id="salary-loan" class="input">
-        <option value="none">None</option>
-        <option value="plan1">Plan 1</option>
-        <option value="plan2">Plan 2</option>
-        <option value="plan4">Plan 4 (Scotland)</option>
-        <option value="plan5">Plan 5 (England, started 2023 or later)</option>
-        <option value="postgrad">Postgraduate loan</option>
+        {Object.entries(t.loanOptions).map(([value, label]) => <option value={value}>{label}</option>)}
       </select>
     </div>
 
     <div class="field">
-      <label class="label" for="salary-region">Tax region</label>
+      <label class="label" for="salary-region">{t.region}</label>
       <select id="salary-region" class="input">
-        <option value="england-ni">England / Northern Ireland</option>
-        <option value="wales">Wales</option>
-        <option value="scotland">Scotland</option>
+        {Object.entries(t.regionOptions).map(([value, label]) => <option value={value} selected={value === region}>{label}</option>)}
       </select>
     </div>
 
     <p id="salary-region-note" class="region-note" hidden></p>
   </div>
 
-  <button type="button" id="salary-calculate" class="btn">Calculate</button>
+  <button type="button" id="salary-calculate" class="btn">{t.calculate}</button>
 
   <div class="salary-results" id="salary-results" hidden>
     <div class="result-row">
-      <span class="label">Summary</span>
+      <span class="label">{t.summary}</span>
       <span class="result-actions">
-        <button type="button" id="salary-share" class="copy-btn">🔗 Share</button>
-        <button type="button" id="salary-copy" class="copy-btn">Copy summary</button>
+        <button type="button" id="salary-share" class="copy-btn">{t.share}</button>
+        <button type="button" id="salary-copy" class="copy-btn">{t.copySummary}</button>
       </span>
     </div>
     <div class="salary-summary">
       <div class="summary-item">
-        <span class="label">Take-home pay (annual)</span>
+        <span class="label">{t.netAnnual}</span>
         <strong id="net-annual">—</strong>
       </div>
       <div class="summary-item">
-        <span class="label">Take-home pay (monthly)</span>
+        <span class="label">{t.netMonthly}</span>
         <strong id="net-monthly">—</strong>
       </div>
       <div class="summary-item">
-        <span class="label">Take-home pay (weekly)</span>
+        <span class="label">{t.netWeekly}</span>
         <strong id="net-weekly">—</strong>
       </div>
     </div>
 
-    <h3>Where your pay goes</h3>
+    <h3>{t.whereHeading}</h3>
     <div class="table-scroll">
       <table id="salary-periods">
         <thead>
-          <tr><th>Per</th><th>Yearly</th><th>Monthly</th><th>Weekly</th></tr>
+          <tr><th>{t.colPer}</th><th>{t.colYearly}</th><th>{t.colMonthly}</th><th>{t.colWeekly}</th></tr>
         </thead>
         <tbody id="salary-periods-body"></tbody>
       </table>
     </div>
-    <p class="salary-note">Monthly is the yearly figure ÷ 12 and weekly is ÷ 52.</p>
+    <p class="salary-note">{t.periodNote}</p>
 
-    <h3>Tax workings (yearly)</h3>
+    <h3>{t.workingsHeading}</h3>
     <table>
       <tbody>
-        <tr><td>Personal allowance</td><td id="row-allowance" class="num"></td></tr>
-        <tr><td>Taxable income</td><td id="row-taxable" class="num"></td></tr>
-        <tr><td>Income tax rates used</td><td id="row-region" class="num"></td></tr>
-        <tr><td>Effective tax rate (tax + NI)</td><td id="row-rate" class="num"></td></tr>
+        <tr><td>{t.allowance}</td><td id="row-allowance" class="num"></td></tr>
+        <tr><td>{t.taxable}</td><td id="row-taxable" class="num"></td></tr>
+        <tr><td>{t.ratesUsed}</td><td id="row-region" class="num"></td></tr>
+        <tr><td>{t.effective}</td><td id="row-rate" class="num"></td></tr>
       </tbody>
     </table>
 
-    <h3>Income tax band breakdown</h3>
+    <h3>{t.bandsHeading}</h3>
     <div class="table-scroll">
       <table id="salary-breakdown">
         <thead>
-          <tr><th>Band</th><th>Amount taxed</th><th>Rate</th><th>Tax</th></tr>
+          <tr><th>{t.colBand}</th><th>{t.colAmount}</th><th>{t.colRate}</th><th>{t.colTax}</th></tr>
         </thead>
         <tbody id="salary-breakdown-body"></tbody>
       </table>
@@ -95,12 +99,19 @@
   </div>
 
   <p class="salary-disclaimer">
-    Estimates based on 2026/27 UK tax year bands. This is a guide only and does not constitute financial advice.
+    {t.disclaimer}
   </p>
 </div>
 
 <script>
-  import { calculateUKSalary, salaryPeriodRows, TAX_REGION_LABELS, type TaxRegion } from '../../utils/calculators';
+  import { calculateUKSalary, salaryPeriodRows, type TaxRegion } from '../../utils/calculators';
+  import { SALARY_UI, UI, langOfDocument } from '../../i18n/strings';
+
+  const lang = langOfDocument();
+  const t = SALARY_UI[lang];
+  // English labels come straight from calculators.ts; other languages translate them.
+  const rowLabel = (label: string) => t.rowLabels[label] ?? label;
+  const bandName = (band: string) => t.bandNames[band] ?? band;
   import { getShareParams, copyShareLink } from '../../utils/shareLink';
 
   const grossInput = document.getElementById('salary-gross') as HTMLInputElement;
@@ -112,12 +123,7 @@
   const copyBtn = document.getElementById('salary-copy') as HTMLButtonElement;
 
   const regionNote = document.getElementById('salary-region-note') as HTMLElement;
-  const REGION_NOTES: Partial<Record<TaxRegion, string>> = {
-    wales:
-      'Welsh income tax: the Senedd sets a Welsh rate on top of the UK rates. For 2026/27 the Welsh Government kept it at 10p in every band, so the rates (20% / 40% / 45%) and bands match England and your result is the same. Welsh taxpayers have a C at the start of their tax code, e.g. C1257L. National Insurance and student loans are UK-wide.',
-    scotland:
-      'Scottish income tax has six bands, set by the Scottish Parliament. Scottish taxpayers have an S at the start of their tax code, e.g. S1257L. National Insurance and student loans are UK-wide.'
-  };
+  const REGION_NOTES: Partial<Record<TaxRegion, string>> = t.regionNotes;
 
   function updateRegionNote() {
     const note = REGION_NOTES[regionSelect.value as TaxRegion] ?? '';
@@ -152,7 +158,7 @@
       ...periodRows.map((r) => {
         const tr = document.createElement('tr');
         if (r.total) tr.className = 'total-row';
-        [r.label, gbp.format(r.yearly), gbp.format(r.monthly), gbp.format(r.weekly)].forEach((text) => {
+        [rowLabel(r.label), gbp.format(r.yearly), gbp.format(r.monthly), gbp.format(r.weekly)].forEach((text) => {
           const td = document.createElement('td');
           td.textContent = text;
           tr.append(td);
@@ -160,24 +166,24 @@
         return tr;
       })
     );
-    (document.getElementById('row-region') as HTMLElement).textContent = TAX_REGION_LABELS[regionSelect.value as TaxRegion];
+    (document.getElementById('row-region') as HTMLElement).textContent = t.regionLabels[regionSelect.value];
     (document.getElementById('row-rate') as HTMLElement).textContent = `${(result.effectiveTaxRate * 100).toFixed(1)}%`;
 
     const breakdownBody = document.getElementById('salary-breakdown-body') as HTMLElement;
     breakdownBody.innerHTML = result.breakdown
       .map(
         (b) =>
-          `<tr><td>${b.band}</td><td>${gbp.format(b.amount)}</td><td>${(b.rate * 100).toFixed(0)}%</td><td>${gbp.format(b.tax)}</td></tr>`
+          `<tr><td>${bandName(b.band)}</td><td>${gbp.format(b.amount)}</td><td>${(b.rate * 100).toFixed(0)}%</td><td>${gbp.format(b.tax)}</td></tr>`
       )
       .join('');
 
     lastSummary = [
-      'Yearly / Monthly / Weekly',
+      t.summaryHeader,
       ...periodRows.map(
-        (r) => `${r.label}: ${gbp.format(r.yearly)} / ${gbp.format(r.monthly)} / ${gbp.format(r.weekly)}`
+        (r) => `${rowLabel(r.label)}: ${gbp.format(r.yearly)} / ${gbp.format(r.monthly)} / ${gbp.format(r.weekly)}`
       ),
-      `Income tax rates used: ${TAX_REGION_LABELS[regionSelect.value as TaxRegion]}`,
-      `Effective tax rate: ${(result.effectiveTaxRate * 100).toFixed(1)}%`
+      `${t.summaryRates}: ${t.regionLabels[regionSelect.value]}`,
+      `${t.summaryEffective}: ${(result.effectiveTaxRate * 100).toFixed(1)}%`
     ].join('\n');
 
     resultsBox.hidden = false;
@@ -194,7 +200,7 @@
     try {
       await navigator.clipboard.writeText(lastSummary);
       const original = copyBtn.textContent;
-      copyBtn.textContent = 'Copied!';
+      copyBtn.textContent = UI[lang].copied;
       setTimeout(() => { copyBtn.textContent = original; }, 1500);
     } catch {
       // Clipboard API unavailable — silently ignore.
@@ -210,7 +216,8 @@
         loan: loanSelect.value,
         region: regionSelect.value
       },
-      shareBtn
+      shareBtn,
+      UI[lang].linkCopied
     );
   });
 

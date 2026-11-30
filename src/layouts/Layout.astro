@@ -1,13 +1,20 @@
 ---
 import '../styles/global.css';
 import '../styles/seasons.css';
+import { UI, CY_NAV, type Lang } from '../i18n/strings';
 
 interface Props {
   title: string;
   description?: string;
+  /** Page language. Welsh pages live under /cy/. */
+  lang?: Lang;
+  /** Paths of this page in each language, when both exist. Adds hreflang links and a language switch. */
+  alternates?: { en: string; cy: string };
 }
 
-const { title, description = 'Free online calculators and everyday utility tools.' } = Astro.props;
+const { title, description = 'Free online calculators and everyday utility tools.', lang = 'en', alternates } = Astro.props;
+const t = UI[lang];
+const otherLangPath = alternates ? (lang === 'en' ? alternates.cy : alternates.en) : undefined;
 const pageTitle = title === 'UtilityBox' ? title : `${title} | UtilityBox`;
 const canonicalUrl = new URL(Astro.url.pathname, Astro.site);
 const ogImageUrl = new URL('/og-image.png', Astro.site);
@@ -100,7 +107,7 @@ const navGroups = [
 ---
 
 <!doctype html>
-<html lang="en-GB">
+<html lang={lang === 'cy' ? 'cy' : 'en-GB'}>
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -116,6 +123,14 @@ const navGroups = [
     <meta name="generator" content={Astro.generator} />
     <title>{pageTitle}</title>
 
+    {alternates && (
+      <>
+        <link rel="alternate" hreflang="en-GB" href={new URL(alternates.en, Astro.site)} />
+        <link rel="alternate" hreflang="cy-GB" href={new URL(alternates.cy, Astro.site)} />
+        <link rel="alternate" hreflang="x-default" href={new URL(alternates.en, Astro.site)} />
+      </>
+    )}
+    <meta property="og:locale" content={lang === 'cy' ? 'cy_GB' : 'en_GB'} />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="UtilityBox" />
     <meta property="og:title" content={pageTitle} />
@@ -233,23 +248,23 @@ const navGroups = [
     </script>
   </head>
   <body>
-    <a href="#main-content" class="skip-link">Skip to content</a>
+    <a href="#main-content" class="skip-link">{t.skipLink}</a>
 
     <header class="site-header">
       <div class="container header-inner">
-        <a href="/" class="brand">
+        <a href={lang === 'cy' ? '/cy/' : '/'} class="brand">
           <span class="brand-mark">UB</span>
           <span>UtilityBox</span>
         </a>
-        <nav class="site-nav" aria-label="Tools">
+        <nav class="site-nav" aria-label={t.navLabel}>
           <button class="nav-toggle" id="nav-toggle" aria-expanded="false" aria-controls="nav-menu">
-            <span class="visually-hidden">Toggle navigation</span>
+            <span class="visually-hidden">{t.navToggle}</span>
             <span class="nav-toggle-bar"></span>
             <span class="nav-toggle-bar"></span>
             <span class="nav-toggle-bar"></span>
           </button>
           <div class="nav-menu" id="nav-menu">
-            {navGroups.map((group) =>
+            {(lang === 'cy' ? CY_NAV : navGroups).map((group) =>
               group.links.length === 1 ? (
                 <a class="nav-single" href={group.links[0].href}>{group.label}</a>
               ) : (
@@ -265,11 +280,16 @@ const navGroups = [
             )}
           </div>
         </nav>
+        {otherLangPath && (
+          <a class="lang-switch" href={otherLangPath} hreflang={lang === 'en' ? 'cy' : 'en'} lang={lang === 'en' ? 'cy' : 'en'} title={t.otherLanguageLabel}>
+            {t.otherLanguage}
+          </a>
+        )}
         <button id="season-toggle" class="theme-toggle season-toggle" aria-pressed="true" type="button">
           <span id="season-icon" aria-hidden="true">🍂</span>
           <span id="season-label" class="visually-hidden">Seasonal colours</span>
         </button>
-        <button id="theme-toggle" class="theme-toggle" aria-label="Toggle dark mode" type="button">
+        <button id="theme-toggle" class="theme-toggle" aria-label={t.themeToggle} type="button">
           <span id="theme-icon" aria-hidden="true">🌙</span>
         </button>
       </div>
@@ -281,26 +301,28 @@ const navGroups = [
 
     <footer class="site-footer">
       <div class="container footer-inner">
-        <p>&copy; {new Date().getFullYear()} UtilityBox. Free calculators and tools, no sign-up required.</p>
+        <p>&copy; {new Date().getFullYear()} {t.footerTagline}</p>
         <p class="footer-links">
-          <a href="/">Home</a>
+          <a href={lang === 'cy' ? '/cy/' : '/'}>{t.home}</a>
           <span aria-hidden="true">·</span>
-          <a href="/faq/">FAQ</a>
+          <a href="/faq/">{t.faq}</a>
           <span aria-hidden="true">·</span>
-          <a href="/guides/">Guides</a>
+          <a href="/guides/">{t.guides}</a>
           <span aria-hidden="true">·</span>
-          <a href="/privacy/">Privacy Policy</a>
+          <a href="/privacy/">{t.privacy}</a>
           <span aria-hidden="true">·</span>
-          <a href="/terms/">Terms of Use</a>
+          <a href="/terms/">{t.terms}</a>
           <span aria-hidden="true">·</span>
-          <a href="https://ko-fi.com/alexm95904" target="_blank" rel="noopener noreferrer">☕ Support on Ko-fi</a>
+          <a href="https://ko-fi.com/alexm95904" target="_blank" rel="noopener noreferrer">{t.kofi}</a>
           <span aria-hidden="true">·</span>
-          <span>🔒 No accounts, no tracking cookies</span>
+          <span>{t.noTracking}</span>
         </p>
       </div>
     </footer>
 
     <script>
+      import { UI, langOfDocument } from '../i18n/strings';
+
       const toggle = document.getElementById('theme-toggle');
       const icon = document.getElementById('theme-icon');
 
@@ -328,23 +350,19 @@ const navGroups = [
       const seasonToggle = document.getElementById('season-toggle');
       const seasonIcon = document.getElementById('season-icon');
       const seasonLabel = document.getElementById('season-label');
-      const seasonInfo: Record<string, [string, string]> = {
-        winter: ['❄️', 'Winter'],
-        spring: ['🌸', 'Spring'],
-        summer: ['🌻', 'Summer'],
-        autumn: ['🍂', 'Autumn'],
-        'st-david': ['🌼', "St David's Day"],
-        'st-dwynwen': ['💕', "St Dwynwen's Day"],
-        halloween: ['🎃', 'Halloween'],
-        christmas: ['🎄', 'Christmas'],
+      const ui = UI[langOfDocument()];
+      const seasonEmoji: Record<string, string> = {
+        winter: '❄️', spring: '🌸', summer: '🌻', autumn: '🍂',
+        'st-david': '🌼', 'st-dwynwen': '💕', halloween: '🎃', christmas: '🎄',
       };
 
       function updateSeasonToggle() {
         const root = document.documentElement;
         const active = root.getAttribute('data-palette');
         const shown = active || root.getAttribute('data-palette-auto') || 'autumn';
-        const [emoji, name] = seasonInfo[shown] ?? seasonInfo.autumn;
-        const text = active ? `Seasonal colours: ${name}. Select to turn off` : 'Seasonal colours are off. Select to turn on';
+        const emoji = seasonEmoji[shown] ?? seasonEmoji.autumn;
+        const name = ui.seasonNames[shown] ?? ui.seasonNames.autumn;
+        const text = active ? ui.seasonOn(name) : ui.seasonOff;
         if (seasonIcon) seasonIcon.textContent = emoji;
         if (seasonLabel) seasonLabel.textContent = text;
         seasonToggle?.setAttribute('aria-pressed', String(Boolean(active)));
@@ -588,8 +606,19 @@ const navGroups = [
         font-size: 1.1rem;
         flex-shrink: 0;
       }
+      .lang-switch {
+        margin-left: auto;
+        font-weight: 600;
+        font-size: 0.9rem;
+        color: var(--color-text-muted);
+        padding: var(--space-2);
+      }
+      .lang-switch:hover { color: var(--color-primary); }
       .season-toggle {
         margin-left: auto;
+      }
+      .lang-switch + .season-toggle {
+        margin-left: 0;
       }
       .season-toggle[aria-pressed='false'] #season-icon {
         filter: grayscale(1);

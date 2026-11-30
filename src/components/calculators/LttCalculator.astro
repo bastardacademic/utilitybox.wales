@@ -1,19 +1,27 @@
 ---
 import { LTT_RATES } from '../../utils/ltt';
+import { LTT_UI, type Lang } from '../../i18n/strings';
+
+interface Props {
+  lang?: Lang;
+}
+
+const { lang = 'en' } = Astro.props;
+const t = LTT_UI[lang];
 ---
 
 <div class="ltt-tool">
   <div class="field">
-    <label class="label" for="ltt-price">Purchase price (£)</label>
+    <label class="label" for="ltt-price">{t.price}</label>
     <input id="ltt-price" class="input" type="number" min="0" step="1000" value="300000" inputmode="numeric" />
   </div>
 
   <fieldset class="ltt-type">
-    <legend class="label">Type of purchase</legend>
-    {Object.entries(LTT_RATES).map(([value, table], i) => (
+    <legend class="label">{t.type}</legend>
+    {Object.keys(LTT_RATES).map((value, i) => (
       <label>
         <input type="radio" name="ltt-type" value={value} checked={i === 0} />
-        {table.label}
+        {t.typeLabels[value]}
       </label>
     ))}
   </fieldset>
@@ -22,10 +30,10 @@ import { LTT_RATES } from '../../utils/ltt';
 
   <div class="field">
     <div class="result-row">
-      <span class="label">Result</span>
+      <span class="label">{t.result}</span>
       <div class="result-actions">
-        <button type="button" class="copy-btn" id="ltt-share">🔗 Share</button>
-        <button type="button" class="copy-btn" id="ltt-copy">Copy summary</button>
+        <button type="button" class="copy-btn" id="ltt-share">{t.share}</button>
+        <button type="button" class="copy-btn" id="ltt-copy">{t.copySummary}</button>
       </div>
     </div>
     <div class="result-box" id="ltt-result" aria-live="polite"></div>
@@ -33,9 +41,9 @@ import { LTT_RATES } from '../../utils/ltt';
 
   <div class="ltt-table-wrap">
     <table id="ltt-table">
-      <caption class="visually-hidden">Land Transaction Tax by band</caption>
+      <caption class="visually-hidden">{t.tableCaption}</caption>
       <thead>
-        <tr><th scope="col">Band</th><th scope="col">Rate</th><th scope="col">Tax</th></tr>
+        <tr><th scope="col">{t.colBand}</th><th scope="col">{t.colRate}</th><th scope="col">{t.colTax}</th></tr>
       </thead>
       <tbody></tbody>
     </table>
@@ -45,6 +53,10 @@ import { LTT_RATES } from '../../utils/ltt';
 <script>
   import { calculateLtt, LTT_RATES, type LttPropertyType } from '../../utils/ltt';
   import { getShareParams, copyShareLink } from '../../utils/shareLink';
+  import { LTT_UI, LTT_FROM_CY, UI, langOfDocument } from '../../i18n/strings';
+
+  const lang = langOfDocument();
+  const t = LTT_UI[lang];
 
   const priceInput = document.getElementById('ltt-price') as HTMLInputElement;
   const hint = document.getElementById('ltt-hint') as HTMLElement;
@@ -57,12 +69,6 @@ import { LTT_RATES } from '../../utils/ltt';
   const gbp = new Intl.NumberFormat('en-GB', { style: 'currency', currency: 'GBP' });
   const whole = new Intl.NumberFormat('en-GB', { style: 'currency', currency: 'GBP', maximumFractionDigits: 0 });
 
-  const HINTS: Record<LttPropertyType, string> = {
-    residential: 'For a home that will be your only residential property, or that replaces your main home.',
-    higher: 'Usually applies if you will own more than one home after the purchase (for example a second home or buy-to-let), or if a company buys the property.',
-    'non-residential': 'For commercial property, agricultural land, and purchases that mix residential and non-residential parts.',
-  };
-
   let lastSummary = '';
 
   function getType(): LttPropertyType {
@@ -70,18 +76,23 @@ import { LTT_RATES } from '../../utils/ltt';
   }
 
   function bandLabel(from: number, upTo: number): string {
-    if (upTo === Infinity) return `Over ${whole.format(from)}`;
-    if (from === 0) return `Up to ${whole.format(upTo)}`;
-    return `${whole.format(from + 1)} to ${whole.format(upTo)}`;
+    if (upTo === Infinity) return t.over(whole.format(from));
+    if (from === 0) return t.upTo(whole.format(upTo));
+    return t.range(whole.format(from + 1), whole.format(upTo));
+  }
+
+  function fromDate(type: LttPropertyType): string {
+    const from = LTT_RATES[type].from;
+    return lang === 'cy' ? LTT_FROM_CY[from] ?? from : from;
   }
 
   function update() {
     const type = getType();
-    hint.textContent = HINTS[type];
+    hint.textContent = t.hints[type];
     const price = parseFloat(priceInput.value);
 
     if (Number.isNaN(price) || price < 0) {
-      result.textContent = 'Enter a purchase price of £0 or more';
+      result.textContent = t.error;
       result.classList.add('error');
       tbody.replaceChildren();
       lastSummary = '';
@@ -89,12 +100,13 @@ import { LTT_RATES } from '../../utils/ltt';
     }
 
     const r = calculateLtt(price, type);
-    const table = LTT_RATES[type];
+    const label = t.typeLabels[type];
+    const rate = r.effectiveRate.toFixed(2);
     result.classList.remove('error');
     result.innerHTML =
-      `Land Transaction Tax: <strong>${gbp.format(r.total)}</strong><br>` +
-      `Effective rate: <strong>${r.effectiveRate.toFixed(2)}%</strong> of ${gbp.format(price)}<br>` +
-      `<span class="ltt-rates-note">${table.label}, rates from ${table.from}</span>`;
+      `${t.taxLine}: <strong>${gbp.format(r.total)}</strong><br>` +
+      `${t.effectiveRate(rate, gbp.format(price))}<br>` +
+      `<span class="ltt-rates-note">${t.ratesFrom(label, fromDate(type))}</span>`;
 
     tbody.replaceChildren(
       ...r.bands.map((b) => {
@@ -110,10 +122,10 @@ import { LTT_RATES } from '../../utils/ltt';
     );
 
     lastSummary = [
-      `Land Transaction Tax (Wales) on ${gbp.format(price)}`,
-      `${table.label}, rates from ${table.from}`,
-      ...r.bands.filter((b) => b.taxable > 0).map((b) => `${bandLabel(b.from, b.upTo)} at ${b.rate}%: ${gbp.format(b.tax)}`),
-      `Total: ${gbp.format(r.total)} (${r.effectiveRate.toFixed(2)}%)`,
+      t.summaryTitle(gbp.format(price)),
+      t.ratesFrom(label, fromDate(type)),
+      ...r.bands.filter((b) => b.taxable > 0).map((b) => t.summaryBand(bandLabel(b.from, b.upTo), b.rate, gbp.format(b.tax))),
+      t.summaryTotal(gbp.format(r.total), rate),
     ].join('\n');
   }
 
@@ -125,7 +137,7 @@ import { LTT_RATES } from '../../utils/ltt';
     try {
       await navigator.clipboard.writeText(lastSummary);
       const original = copyBtn.textContent;
-      copyBtn.textContent = 'Copied!';
+      copyBtn.textContent = UI[lang].copied;
       setTimeout(() => { copyBtn.textContent = original; }, 1500);
     } catch {
       // Clipboard API unavailable: do nothing.
@@ -133,7 +145,7 @@ import { LTT_RATES } from '../../utils/ltt';
   });
 
   shareBtn.addEventListener('click', () => {
-    copyShareLink({ price: priceInput.value, type: getType() }, shareBtn);
+    copyShareLink({ price: priceInput.value, type: getType() }, shareBtn, UI[lang].linkCopied);
   });
 
   // Pre-fill from a shared link, for example ?price=300000&type=higher
