@@ -1,5 +1,6 @@
 ---
 import Layout from '../layouts/Layout.astro';
+import { UI, type Lang } from '../i18n/strings';
 
 interface Props {
   title: string;
@@ -9,29 +10,33 @@ interface Props {
   schema?: Record<string, unknown> | Record<string, unknown>[];
   /** Optional links to related tool pages, rendered as a "Related tools" sidebar card. */
   relatedTools?: { href: string; label: string }[];
+  lang?: Lang;
+  alternates?: { en: string; cy: string };
 }
 
-const { title, description, category, schema, relatedTools } = Astro.props;
+const { title, description, category, schema, relatedTools, lang = 'en', alternates } = Astro.props;
+const t = UI[lang];
+const homePath = lang === 'cy' ? '/cy/' : '/';
 const schemas = schema ? (Array.isArray(schema) ? schema : [schema]) : [];
 
 const breadcrumbSchema = {
   '@context': 'https://schema.org',
   '@type': 'BreadcrumbList',
   itemListElement: [
-    { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://utilitybox.wales/' },
+    { '@type': 'ListItem', position: 1, name: t.home, item: `https://utilitybox.wales${homePath}` },
     { '@type': 'ListItem', position: 2, name: title, item: `https://utilitybox.wales${Astro.url.pathname}` }
   ]
 };
 ---
 
-<Layout title={title} description={description}>
+<Layout title={title} description={description} lang={lang} alternates={alternates}>
   {schemas.map((entry) => (
     <script type="application/ld+json" set:html={JSON.stringify(entry)} />
   ))}
   <script type="application/ld+json" set:html={JSON.stringify(breadcrumbSchema)} />
   <div class="container tool-page">
     <nav class="breadcrumb" aria-label="Breadcrumb">
-      <a href="/">Home</a>
+      <a href={homePath}>{t.home}</a>
       <span aria-hidden="true">/</span>
       <span class="tag">{category}</span>
     </nav>
@@ -49,14 +54,14 @@ const breadcrumbSchema = {
       <aside class="tool-side">
         <slot name="sidebar">
           <div class="card side-card">
-            <h3>About this tool</h3>
+            <h3>{t.aboutTool}</h3>
             <p>{description}</p>
           </div>
         </slot>
 
         {relatedTools && relatedTools.length > 0 && (
           <div class="card side-card">
-            <h3>Related tools</h3>
+            <h3>{t.relatedTools}</h3>
             <ul class="related-tools-list">
               {relatedTools.map((tool) => (
                 <li><a href={tool.href}>{tool.label}</a></li>

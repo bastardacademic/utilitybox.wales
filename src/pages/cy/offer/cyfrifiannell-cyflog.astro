@@ -1,0 +1,99 @@
+---
+// Welsh version of /tools/uk-salary/. Drafted by Claude; needs checking by a fluent Welsh speaker.
+import ToolLayout from '../../../components/ToolLayout.astro';
+import UKSalary from '../../../components/calculators/UKSalary.astro';
+import { toolSchema, faqSchema } from '../../../utils/seo';
+
+const alternates = { en: '/tools/uk-salary/', cy: '/cy/offer/cyfrifiannell-cyflog/' };
+
+const description =
+  "Cyfrifiannell cyflog am ddim ar gyfer blwyddyn dreth 2026/27. Cyfrifwch eich cyflog net ar ôl treth incwm, Yswiriant Gwladol a benthyciad myfyriwr.";
+
+const faqs = [
+  {
+    question: "Sut mae cyflog net yn cael ei gyfrifo?",
+    answer:
+      "Eich cyflog net yw eich cyflog gros heb dreth incwm, Yswiriant Gwladol Dosbarth 1, unrhyw ad-daliadau benthyciad myfyriwr ac unrhyw gyfraniad pensiwn. Mae treth incwm yn cael ei chyfrifo fesul band: mae'r £12,570 cyntaf (eich lwfans personol) yn ddi-dreth, ac yna mae pob band uwchlaw hynny'n cael ei drethu ar gyfradd uwch. Mae Yswiriant Gwladol ac ad-daliadau benthyciad myfyriwr yn cael eu cyfrifo ar wahân, ar eu trothwyon eu hunain."
+  },
+  {
+    question: "Beth yw'r lwfans personol ar gyfer 2026/27?",
+    answer:
+      "Y lwfans personol safonol yw £12,570, sef y swm y gallwch ei ennill cyn talu unrhyw dreth incwm. Mae'n gostwng £1 am bob £2 o incwm dros £100,000, ac mae'n £0 pan fydd incwm yn cyrraedd £125,140."
+  },
+  {
+    question: "Beth yw bandiau treth incwm 2026/27?",
+    answer:
+      "Yng Nghymru, Lloegr a Gogledd Iwerddon: cyfradd sylfaenol o 20% hyd at £50,270, cyfradd uwch o 40% hyd at £125,140, a chyfradd ychwanegol o 45% uwchlaw hynny. Mae gan yr Alban chwe band yn lle tri: 19% hyd at £16,537, 20% hyd at £29,526, 21% hyd at £43,662, 42% hyd at £75,000, 45% hyd at £125,140, a 48% uwchlaw hynny."
+  },
+  {
+    question: "Sut mae treth incwm yn gweithio yng Nghymru?",
+    answer:
+      "Ers mis Ebrill 2019, mae Llywodraeth Cymru wedi gallu gosod Cyfraddau Treth Incwm Cymru. Mae llywodraeth y DU yn gostwng pob un o'r tair prif gyfradd 10c, ac mae'r Senedd yn ychwanegu cyfradd Gymreig yn ôl. Ar gyfer 2026/27, cadwodd Llywodraeth Cymru y gyfradd Gymreig ar 10c ym mhob band, felly'r cyfraddau cyfunol yw 20%, 40% a 45% o hyd, gyda'r un bandiau a'r un lwfans personol â Lloegr. Felly mae trethdalwr yng Nghymru yn talu'r un dreth incwm â rhywun yn Lloegr ar yr un cyflog. Mae'n dibynnu ar ble rydych chi'n byw, nid ar ble rydych chi'n gweithio. Mae cod treth trethdalwyr Cymru yn dechrau gyda C (er enghraifft C1257L)."
+  },
+  {
+    question: "Faint o Yswiriant Gwladol fydda i'n ei dalu?",
+    answer:
+      "Ar gyfer 2026/27, mae Yswiriant Gwladol Dosbarth 1 gweithwyr yn 8% ar enillion rhwng £12,570 a £50,270 y flwyddyn, a 2% ar unrhyw beth uwchlaw £50,270. Does dim i'w dalu o dan y trothwy £12,570."
+  },
+  {
+    question: "Sut mae ad-daliadau benthyciad myfyriwr yn cael eu cyfrifo?",
+    answer:
+      "Mae ad-daliadau benthyciad myfyriwr yn 9% o incwm uwchlaw trothwy eich cynllun (Cynllun 1: £26,900, Cynllun 2: £29,385, Cynllun 4: £33,795, Cynllun 5: £25,000), neu 6% uwchlaw £21,000 ar gyfer y Benthyciad Ôl-raddedig. Maen nhw'n cael eu cyfrifo ar wahân i dreth incwm ac Yswiriant Gwladol."
+  }
+];
+
+const schema = [
+  toolSchema({ name: 'Cyfrifiannell Cyflog', description, path: alternates.cy, inLanguage: 'cy' }),
+  faqSchema(faqs)
+];
+---
+
+<ToolLayout
+  title="Cyfrifiannell Cyflog"
+  description={description}
+  category="Cyfrifianellau"
+  schema={schema}
+  lang="cy"
+  alternates={alternates}
+  relatedTools={[{ href: '/cy/offer/treth-trafodiadau-tir/', label: 'Cyfrifiannell Treth Trafodiadau Tir' }]}
+>
+  <UKSalary lang="cy" region="wales" />
+
+  <Fragment slot="sidebar">
+    <div class="card side-card">
+      <h3>Blwyddyn dreth 2026/27</h3>
+      <p>
+        Mae'n defnyddio'r lwfans personol, y bandiau treth incwm (gan gynnwys cyfraddau Cymru a'r Alban) a throthwyon Yswiriant
+        Gwladol Dosbarth 1 presennol.
+      </p>
+    </div>
+  </Fragment>
+
+  <Fragment slot="content">
+    <section class="tool-content" lang="cy">
+      <h2>Sut mae cyflog net yn cael ei gyfrifo</h2>
+      <p>
+        Eich cyflog net yw'r hyn sy'n weddill o'ch cyflog gros ar ôl tynnu pedwar peth: treth incwm, Yswiriant Gwladol
+        Dosbarth 1, unrhyw ad-daliad benthyciad myfyriwr, ac unrhyw gyfraniad pensiwn. Mae treth incwm yn gweithio fesul band.
+        Dydych chi ddim yn talu un gyfradd ar eich cyflog cyfan. Yn hytrach, mae pob haen o incwm yn cael ei threthu ar
+        gyfradd ei band, ac mae'r £12,570 cyntaf (eich lwfans personol) yn ddi-dreth i'r rhan fwyaf o bobl.
+      </p>
+
+      <h2>Enghraifft</h2>
+      <p>
+        Cymerwch gyflog gros o £35,000 yng Nghymru, heb fenthyciad myfyriwr a heb gyfraniad pensiwn. Mae'r £12,570 cyntaf yn
+        ddi-dreth. Mae'r £22,430 sy'n weddill yn y band cyfradd sylfaenol o 20%, felly'r dreth incwm yw £4,486. Mae Yswiriant
+        Gwladol yn 8% ar enillion rhwng £12,570 a £50,270, felly 8% o £22,430 = £1,794.40. Y cyflog net yw tua £28,719.60 y
+        flwyddyn, neu tua £2,393 y mis.
+      </p>
+
+      <h2>Cwestiynau cyffredin</h2>
+      {faqs.map((faq) => (
+        <div class="faq-item">
+          <h3>{faq.question}</h3>
+          <p>{faq.answer}</p>
+        </div>
+      ))}
+    </section>
+  </Fragment>
+</ToolLayout>

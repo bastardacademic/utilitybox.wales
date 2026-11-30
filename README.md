@@ -14,6 +14,7 @@ Free online calculators and everyday utility tools, built with [Astro](https://a
 - Tip calculator (tip amount, total, per-person split)
 - Loan/mortgage repayment calculator (monthly payment, total interest)
 - Budget calculator (monthly income vs spending, compared with the 50/30/20 guideline)
+- Land Transaction Tax calculator for Wales (main residential, higher residential and non-residential rates, band by band)
 
 **Networking**
 - CIDR / subnet calculator (network & broadcast address, host ranges, subnet splitting)
@@ -74,7 +75,7 @@ Free online calculators and everyday utility tools, built with [Astro](https://a
 src/
   components/
     calculators/    Scientific, Currency, Measurements, UKSalary, NetworkCalc, Ipv6Calculator, BandwidthCalculator,
-                       PercentageCalculator, VatCalculator, TipCalculator, LoanCalculator, BudgetCalculator
+                       PercentageCalculator, VatCalculator, TipCalculator, LoanCalculator, BudgetCalculator, LttCalculator
     tools/           WordUnscrambler, WordBuilder, RandomString, UuidGenerator, LoremIpsum,
                        JsonFormatter, RegexTester, DiffViewer, Base64Tool, JwtDecoder, CronParser,
                        HttpStatusReference, PortReference, MacFormatter, IpConverter, DnsLookup, DnsRecordReference, StatusChecker, DiceRoller, CardRandomiser,
@@ -115,6 +116,7 @@ src/
     cron.ts                    Cron parsing, next-run calc, plain-language summary
     finance.ts                  Percentage, VAT, tip, and loan repayment math
     budget.ts                    Monthly budget maths + 50/30/20 comparison
+    ltt.ts                        Welsh Land Transaction Tax rate tables and calculation (update when gov.wales changes the rates)
     httpStatus.ts                 HTTP status code reference data
     ports.ts                       Common port number reference data
     mac.ts                          MAC address validation/formatting
@@ -138,11 +140,15 @@ src/
     timestamp.ts                             Unix timestamp conversion
     htmlEntities.ts                           HTML entity encode/decode
     seo.ts               JSON-LD structured-data helper for tool pages
+    guides.ts            List of the /guides/ answer pages (prices and salaries covered)
+    sdlt.ts              English Stamp Duty Land Tax rates, used only on the LTT comparison guide
     faq.ts                Shared types and cross-links for the standalone FAQ pages
     shareLink.ts          Read/write tool state as URL query params
   pages/
     404.astro          Custom not-found page
     faq/*.astro        Standalone FAQ pages: site-wide, UK money & budgeting, developer & networking
+    guides/*.astro     Answer pages: LTT on common prices, LTT vs stamp duty, take-home pay on common salaries.
+                       Figures are calculated at build time from the same code as the calculators.
     privacy.astro     Privacy policy
     terms.astro        Terms of Use
     sitemap.xml.ts     Hand-rolled sitemap endpoint (no extra dependency)
@@ -198,4 +204,5 @@ Hosted via [IONOS Deploy Now](https://www.ionos.com/hosting/deploy-now), which b
 - The Hash Generator and RSA Key Pair Generator both use `crypto.subtle`, which browsers only expose in a secure context (HTTPS or `localhost`). They'll work in dev and in production once the site is served over HTTPS, but not over plain HTTP.
 - The site changes its colour palette with the seasons. An inline script in the `<head>` of `Layout.astro` reads today's date in UK time (`Europe/London`) and sets `data-palette` on `<html>` before the page is drawn, so every visitor sees the same palette on the same day. Seasons are meteorological: winter is December to February, spring is March to May, summer is June to August and autumn is September to November. Special days replace the season: St Dwynwen's Day (25 January), St David's Day (1 March), Halloween (31 October) and Christmas (24 to 26 December). To change these dates, edit `specialDays` in that script. The colours are in `src/styles/seasons.css`. Every text colour pair meets WCAG AA contrast (4.5:1). Check the contrast again if you change a colour.
 - The seasonal button in the header (beside the dark-mode button) turns the seasonal palette off or on. The browser remembers the choice in `localStorage` (`seasonal` = `off`). With the palette off, the site uses the default blue palette in `global.css`. To preview a palette, add `?palette=<name>` to any URL, for example `?palette=halloween`, or add `?palette=off`. A preview does not change the saved choice.
+- Welsh pages: `/cy/` (homepage), `/cy/offer/treth-trafodiadau-tir/` (Land Transaction Tax) and `/cy/offer/cyfrifiannell-cyflog/` (salary). Interface text for both languages is in `src/i18n/strings.ts`; page text for the Welsh pages is in `src/pages/cy/`. `Layout.astro` and `ToolLayout.astro` take `lang` and `alternates` props, which set `<html lang>`, add `hreflang` links, and show a Cymraeg/English switch in the header. The LTT and salary calculators take a `lang` prop, and their scripts read the page language. The Welsh text was drafted by Claude and must be checked by a fluent Welsh speaker; lines marked `CHECK` in `strings.ts` are the least certain. When you add a Welsh page, also add `alternates` to its English page and add it to the sitemap.
 - The homepage nav is a grouped dropdown (`<details>`/`<summary>`, no extra JS library) matching the five tool categories on the homepage — see the `navGroups` array in `Layout.astro`.

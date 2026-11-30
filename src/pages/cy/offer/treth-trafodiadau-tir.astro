@@ -1,0 +1,113 @@
+---
+// Welsh version of /tools/land-transaction-tax/. Drafted by Claude; needs checking by a fluent Welsh speaker.
+import ToolLayout from '../../../components/ToolLayout.astro';
+import LttCalculator from '../../../components/calculators/LttCalculator.astro';
+import { toolSchema, faqSchema } from '../../../utils/seo';
+import { LTT_SOURCE_URL } from '../../../utils/ltt';
+
+const alternates = { en: '/tools/land-transaction-tax/', cy: '/cy/offer/treth-trafodiadau-tir/' };
+
+const description =
+  "Cyfrifiannell Treth Trafodiadau Tir am ddim ar gyfer Cymru. Cyfrifwch y dreth ar gartref, ail gartref neu eiddo prynu i osod, neu eiddo masnachol, gyda'r dreth ym mhob band.";
+
+const faqs = [
+  {
+    question: 'Beth yw Treth Trafodiadau Tir?',
+    answer:
+      "Treth Trafodiadau Tir (TTT) yw'r dreth rydych chi'n ei thalu pan fyddwch chi'n prynu tir neu eiddo yng Nghymru. Daeth yn lle Treth Dir y Dreth Stamp yng Nghymru ar 1 Ebrill 2018, ac Awdurdod Cyllid Cymru sy'n ei chasglu. Mae Lloegr a Gogledd Iwerddon yn dal i ddefnyddio Treth Dir y Dreth Stamp, ac mae'r Alban yn defnyddio Treth Trafodiadau Tir ac Adeiladau."
+  },
+  {
+    question: "Sut mae Treth Trafodiadau Tir yn cael ei chyfrifo?",
+    answer:
+      "Mae TTT yn defnyddio bandiau. Mae pob cyfradd yn berthnasol i'r rhan o'r pris sydd yn ei band hi yn unig, nid i'r pris cyfan. Er enghraifft, ar gartref £300,000 ar y prif gyfraddau, rydych chi'n talu 0% ar y £225,000 cyntaf a 6% ar y £75,000 sy'n weddill, sef £4,500."
+  },
+  {
+    question: "Oes rhyddhad i brynwyr tro cyntaf yng Nghymru?",
+    answer:
+      "Nac oes. Mae canllawiau Llywodraeth Cymru yn dweud nad oes rhyddhad i brynwyr tro cyntaf yng Nghymru. Yn hytrach, mae'r prif gyfraddau preswyl yn dechrau ar 0% ar y £225,000 cyntaf i bob prynwr nad yw'n berchen ar gartref arall."
+  },
+  {
+    question: "Pryd mae'r cyfraddau preswyl uwch yn berthnasol?",
+    answer:
+      "Fel arfer, mae'r cyfraddau uwch yn berthnasol pan fyddwch chi'n berchen ar fwy nag un cartref ar ôl y pryniant, er enghraifft ail gartref neu eiddo prynu i osod, a phan fydd cwmni'n prynu eiddo preswyl. Mae eithriadau, er enghraifft pan fyddwch chi'n cymryd lle eich prif gartref. Mae'r rheolau'n fanwl, felly darllenwch ganllawiau Awdurdod Cyllid Cymru neu gofynnwch i'ch trawsgludwr os nad ydych chi'n siŵr."
+  },
+  {
+    question: "Pryd mae'n rhaid i mi dalu Treth Trafodiadau Tir?",
+    answer:
+      "Mae canllawiau Llywodraeth Cymru yn dweud bod rhaid cyflwyno'r ffurflen TTT o fewn 30 diwrnod i'r diwrnod ar ôl cwblhau (neu ddyddiad dod i rym arall y trafodiad). Mae'r dreth yn ddyledus erbyn yr un dyddiad."
+  },
+  {
+    question: "Ydy'r gyfrifiannell hon yn cynnwys lesoedd?",
+    answer:
+      "Mae'n cynnwys y pris prynu (neu bremiwm y les) yn unig. Nid yw'n cyfrifo TTT ar rent les amhreswyl newydd, sy'n defnyddio cyfrifiad gwerth presennol net ar wahân. Defnyddiwch gyfrifiannell Awdurdod Cyllid Cymru ar gyfer lesoedd."
+  }
+];
+
+const schema = [
+  toolSchema({ name: 'Cyfrifiannell Treth Trafodiadau Tir (Cymru)', description, path: alternates.cy, inLanguage: 'cy' }),
+  faqSchema(faqs)
+];
+---
+
+<ToolLayout
+  title="Cyfrifiannell Treth Trafodiadau Tir"
+  description={description}
+  category="Cyfrifianellau"
+  schema={schema}
+  lang="cy"
+  alternates={alternates}
+  relatedTools={[{ href: '/cy/offer/cyfrifiannell-cyflog/', label: 'Cyfrifiannell Cyflog' }]}
+>
+  <LttCalculator lang="cy" />
+
+  <Fragment slot="sidebar">
+    <div class="card side-card">
+      <h3>Y cyfraddau a ddefnyddir</h3>
+      <p>
+        Cyfraddau o <a href={LTT_SOURCE_URL} rel="noopener noreferrer" target="_blank" hreflang="en">dudalen cyfraddau TTT Llywodraeth Cymru</a>,
+        wedi'u gwirio ar 30 Tachwedd 2026. Os bydd y cyfraddau'n newid, y dudalen swyddogol sy'n gywir, ac efallai na fydd y
+        gyfrifiannell hon.
+      </p>
+    </div>
+    <div class="card side-card">
+      <h3>Canllaw yn unig</h3>
+      <p>
+        Nid yw'r gyfrifiannell hon yn cynnwys rhyddhadau, trafodiadau cysylltiedig na rhent les. Eich trawsgludwr neu Awdurdod
+        Cyllid Cymru sy'n rhoi'r swm y mae'n rhaid i chi ei dalu.
+      </p>
+    </div>
+  </Fragment>
+
+  <Fragment slot="content">
+    <section class="tool-content" lang="cy">
+      <h2>Sut mae Treth Trafodiadau Tir yn gweithio</h2>
+      <p>
+        Codir Treth Trafodiadau Tir fesul haen, fel treth incwm. Mae'r pris yn cael ei rannu'n fandiau, ac mae gan bob band ei
+        gyfradd ei hun. Rydych chi'n talu pob cyfradd ar y rhan o'r pris sydd yn y band hwnnw yn unig. Mae tair set o
+        gyfraddau: y prif gyfraddau preswyl, y cyfraddau preswyl uwch ar gyfer cartrefi ychwanegol a phryniannau gan gwmnïau,
+        a'r cyfraddau amhreswyl, sydd hefyd yn berthnasol i eiddo defnydd cymysg.
+      </p>
+
+      <h2>Enghreifftiau ar bryniant £300,000</h2>
+      <p>
+        <strong>Prif gyfraddau preswyl:</strong> 0% ar y £225,000 cyntaf, yna 6% ar y £75,000 uwchlaw hynny. Y dreth yw £4,500.
+      </p>
+      <p>
+        <strong>Cyfraddau preswyl uwch:</strong> 5% ar y £180,000 cyntaf (£9,000), 8.5% ar y £70,000 nesaf (£5,950), a 10% ar
+        y £50,000 olaf (£5,000). Y dreth yw £19,950.
+      </p>
+      <p>
+        <strong>Cyfraddau amhreswyl:</strong> 0% ar y £225,000 cyntaf, 1% ar y £25,000 nesaf (£250), a 5% ar y £50,000 olaf
+        (£2,500). Y dreth yw £2,750.
+      </p>
+
+      <h2>Cwestiynau cyffredin</h2>
+      {faqs.map((faq) => (
+        <div class="faq-item">
+          <h3>{faq.question}</h3>
+          <p>{faq.answer}</p>
+        </div>
+      ))}
+    </section>
+  </Fragment>
+</ToolLayout>

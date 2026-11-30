@@ -1,0 +1,100 @@
+---
+import GuideLayout from '../../components/GuideLayout.astro';
+import { calculateLtt, LTT_RATES, LTT_RATES_CHECKED, type LttResult } from '../../utils/ltt';
+import { calculateSdlt } from '../../utils/sdlt';
+import { GUIDES, LTT_GUIDE_PRICES } from '../../utils/guides';
+
+export function getStaticPaths() {
+  return LTT_GUIDE_PRICES.map((price) => ({ params: { price: String(price) }, props: { price } }));
+}
+
+const { price } = Astro.props as { price: number };
+const guide = GUIDES.find((g) => g.path === `/guides/land-transaction-tax-on-${price}/`)!;
+
+const main = calculateLtt(price, 'residential');
+const higher = calculateLtt(price, 'higher');
+const englandStandard = calculateSdlt(price, 'standard');
+const englandFirstTime = calculateSdlt(price, 'first-time');
+
+const gbp = (n: number) => n.toLocaleString('en-GB', { style: 'currency', currency: 'GBP', maximumFractionDigits: 2, minimumFractionDigits: 0 });
+const gbp0 = (n: number) => `£${n.toLocaleString('en-GB')}`;
+// Shows only the part of each band that the price reaches, for example £225,001 to £250,000.
+const bandLabel = (from: number, upTo: number) => {
+  const top = Math.min(upTo, price);
+  return from === 0 ? `First ${gbp0(top)}` : `${gbp0(from + 1)} to ${gbp0(top)}`;
+};
+const used = (r: LttResult) => r.bands.filter((b) => b.taxable > 0);
+
+// What is special about this price. Written for each price in LTT_GUIDE_PRICES.
+const notes: Record<number, string> = {
+  200000:
+    'A £200,000 home is below the £225,000 point where the main rates start, so a buyer who will own no other home pays no Land Transaction Tax at all. A buyer who will own another home pays the higher rates, which start at 5% on the first pound.',
+  250000:
+    'At £250,000 the price is £25,000 above the £225,000 nil-rate band. At the main rates, only that £25,000 is taxed, at 6%. A common mistake is to think that 6% applies to the whole price, which would give £15,000 instead of £1,500.',
+  300000:
+    'At £300,000 the main-rate tax comes from one band: 6% on the £75,000 above £225,000. The higher rates use three bands and come to more than four times as much.',
+  400000:
+    '£400,000 is the top of the 6% band. At the main rates, every pound above £400,000 is taxed at 7.5%, so each extra £10,000 on the price adds £750 of tax instead of £600.'
+};
+---
+
+<GuideLayout
+  title={guide.title}
+  description={guide.description}
+  group={guide.group}
+  tool={{ href: `/tools/land-transaction-tax/?price=${price}`, label: 'Land Transaction Tax Calculator' }}
+  sourceNote={`Rates from the Welsh Government Land Transaction Tax rates page (main rates from ${LTT_RATES.residential.from}, higher rates from ${LTT_RATES.higher.from}), checked on ${LTT_RATES_CHECKED}. For guidance only: reliefs and special cases can change the tax, and the Welsh Revenue Authority decides the amount you must pay.`}
+>
+  <p class="answer">
+    On a {gbp0(price)} home in Wales, Land Transaction Tax is <strong>{gbp(main.total)}</strong> at the main rates and
+    <strong> {gbp(higher.total)}</strong> at the higher rates for an additional home.
+  </p>
+
+  <p>{notes[price]}</p>
+
+  <h2>Main rates: your only home</h2>
+  <p>
+    The main rates apply when the home will be your only residential property, or when it replaces your main home. Wales has
+    no separate first-time buyer relief, so first-time buyers pay the same.
+  </p>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th scope="col">Part of the price</th><th scope="col" class="num">Rate</th><th scope="col" class="num">Tax</th></tr></thead>
+      <tbody>
+        {used(main).map((b) => (
+          <tr><td>{bandLabel(b.from, b.upTo)}</td><td class="num">{b.rate}%</td><td class="num">{gbp(b.tax)}</td></tr>
+        ))}
+        <tr><th scope="row">Total</th><td class="num"></td><td class="num"><strong>{gbp(main.total)}</strong></td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>That is {main.effectiveRate.toFixed(2)}% of the price.</p>
+
+  <h2>Higher rates: an additional home</h2>
+  <p>
+    The higher rates usually apply when you will own more than one home after the purchase, for example a second home or a
+    buy-to-let, and when a company buys the home. There are exceptions, so check the Welsh Revenue Authority guidance if you
+    are not sure which rates apply to you.
+  </p>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th scope="col">Part of the price</th><th scope="col" class="num">Rate</th><th scope="col" class="num">Tax</th></tr></thead>
+      <tbody>
+        {used(higher).map((b) => (
+          <tr><td>{bandLabel(b.from, b.upTo)}</td><td class="num">{b.rate}%</td><td class="num">{gbp(b.tax)}</td></tr>
+        ))}
+        <tr><th scope="row">Total</th><td class="num"></td><td class="num"><strong>{gbp(higher.total)}</strong></td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>
+    That is {higher.effectiveRate.toFixed(2)}% of the price, or {gbp(higher.total - main.total)} more than at the main rates.
+  </p>
+
+  <h2>The same price in England</h2>
+  <p>
+    A buyer in England or Northern Ireland pays Stamp Duty Land Tax instead. At the standard rates, the tax on {gbp0(price)}
+    is {gbp(englandStandard)}. A first-time buyer in England pays {gbp(englandFirstTime)}.
+    <a href="/guides/land-transaction-tax-vs-stamp-duty/">Compare the two taxes in more detail</a>.
+  </p>
+</GuideLayout>

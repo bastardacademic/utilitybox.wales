@@ -1,4 +1,5 @@
 import type { APIRoute } from 'astro';
+import { GUIDES } from '../utils/guides';
 
 const SITE = 'https://utilitybox.wales';
 
@@ -37,6 +38,7 @@ const PAGES: { path: string; priority: string; changefreq: string }[] = [
   { path: '/tools/tip/', priority: '0.7', changefreq: 'monthly' },
   { path: '/tools/loan/', priority: '0.7', changefreq: 'monthly' },
   { path: '/tools/budget/', priority: '0.8', changefreq: 'monthly' },
+  { path: '/tools/land-transaction-tax/', priority: '0.8', changefreq: 'monthly' },
   { path: '/tools/http-status/', priority: '0.7', changefreq: 'monthly' },
   { path: '/tools/port-lookup/', priority: '0.7', changefreq: 'monthly' },
   { path: '/tools/mac-address/', priority: '0.7', changefreq: 'monthly' },
@@ -60,7 +62,12 @@ const PAGES: { path: string; priority: string; changefreq: string }[] = [
   { path: '/tools/excel-cheatsheet/', priority: '0.7', changefreq: 'monthly' },
   { path: '/tools/sql-cheatsheet/', priority: '0.7', changefreq: 'monthly' },
   { path: '/tools/dice-roller/', priority: '0.8', changefreq: 'monthly' },
-  { path: '/tools/card-randomiser/', priority: '0.7', changefreq: 'monthly' }
+  { path: '/tools/card-randomiser/', priority: '0.7', changefreq: 'monthly' },
+  { path: '/guides/', priority: '0.6', changefreq: 'monthly' },
+  { path: '/cy/', priority: '0.8', changefreq: 'monthly' },
+  { path: '/cy/offer/treth-trafodiadau-tir/', priority: '0.8', changefreq: 'monthly' },
+  { path: '/cy/offer/cyfrifiannell-cyflog/', priority: '0.8', changefreq: 'monthly' },
+  ...GUIDES.map((g) => ({ path: g.path, priority: '0.6', changefreq: 'monthly' }))
 ];
 
 export const GET: APIRoute = () => {
