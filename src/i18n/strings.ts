@@ -35,7 +35,8 @@ export const UI = {
     privacy: 'Privacy Policy',
     terms: 'Terms of Use',
     kofi: '☕ Support on Ko-fi',
-    noTracking: '🔒 No accounts, no tracking cookies',
+    // The site sets no cookies itself; Google AdSense sets its own (see /privacy/).
+    noTracking: '🔒 No accounts. The only cookies are from Google AdSense',
     otherLanguage: 'Cymraeg',
     otherLanguageLabel: 'Darllenwch y dudalen hon yn Gymraeg',
     aboutTool: 'About this tool',
@@ -61,7 +62,7 @@ export const UI = {
     privacy: 'Polisi preifatrwydd (Saesneg)',
     terms: 'Telerau defnyddio (Saesneg)',
     kofi: '☕ Cefnogi ar Ko-fi',
-    noTracking: '🔒 Dim cyfrifon, dim cwcis tracio',
+    noTracking: '🔒 Dim cyfrifon. Yr unig gwcis yw rhai Google AdSense', // CHECK
     otherLanguage: 'English',
     otherLanguageLabel: 'Read this page in English',
     aboutTool: "Am yr offeryn hwn",
