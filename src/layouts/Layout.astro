@@ -125,7 +125,7 @@ const navGroups = [
     <link rel="icon" href="/favicon.ico" sizes="32x32" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="manifest" href="/site.webmanifest" />
-    <meta name="theme-color" content="#2563eb" />
+    <meta name="theme-color" content="#a83e2a" />
     <meta name="generator" content={Astro.generator} />
     <title>{pageTitle}</title>
 
@@ -198,8 +198,8 @@ const navGroups = [
         const root = document.documentElement;
         // Light-mode primary colour of each palette, for the browser UI colour.
         const themeColours = {
-          winter: '#1d5a8c', spring: '#2d7438', summer: '#0c6878', autumn: '#9e401d',
-          'st-david': '#006b2c', 'st-dwynwen': '#a3244a', halloween: '#a84300', christmas: '#ad1729',
+          winter: '#2f5a7a', spring: '#3f6b35', summer: '#1f6670', autumn: '#9e401d',
+          'st-david': '#2b6a35', 'st-dwynwen': '#a3244a', halloween: '#a84300', christmas: '#ad1729',
         };
         // MM-DD ranges, inclusive.
         const specialDays = [
@@ -380,7 +380,7 @@ const navGroups = [
         const meta = document.querySelector('meta[name="theme-color"]');
         if (root.hasAttribute('data-palette')) {
           root.removeAttribute('data-palette');
-          meta?.setAttribute('content', '#2563eb');
+          meta?.setAttribute('content', '#a83e2a');
           try { localStorage.setItem('seasonal', 'off'); } catch {}
         } else {
           const auto = root.getAttribute('data-palette-auto');
@@ -453,7 +453,7 @@ const navGroups = [
         top: 0;
         z-index: 50;
         background: var(--color-surface);
-        border-bottom: 1px solid var(--color-border);
+        border-bottom: 1px solid var(--color-text-muted);
       }
 
       .header-inner {
@@ -467,8 +467,9 @@ const navGroups = [
         display: flex;
         align-items: center;
         gap: var(--space-2);
-        font-weight: 800;
-        font-size: 1.1rem;
+        font-family: var(--font-serif);
+        font-weight: 600;
+        font-size: 1.15rem;
         color: var(--color-text);
         flex-shrink: 0;
       }
@@ -483,8 +484,9 @@ const navGroups = [
         border-radius: var(--radius-md);
         background: var(--color-primary);
         color: var(--color-primary-contrast);
+        font-family: var(--font-mono);
         font-size: 0.85rem;
-        font-weight: 800;
+        font-weight: 700;
       }
 
       .site-nav {
