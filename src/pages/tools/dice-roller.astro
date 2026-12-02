@@ -4,7 +4,7 @@ import DiceRoller from '../../components/tools/DiceRoller.astro';
 import { toolSchema, faqSchema } from '../../utils/seo';
 
 const description =
-  'Free online dice roller for D3, D4, D6, D8, D10, D12, D20, D100 and the percentile die (D%). Roll several dice at once, add a modifier, and roll a D20 with advantage or disadvantage.';
+  'Free online dice roller from D3 to D100, plus the percentile die. Roll several dice, add a modifier, or roll a D20 with advantage or disadvantage.';
 
 const faqs = [
   {
@@ -38,7 +38,7 @@ const schema = [toolSchema({ name: 'Dice Roller', description, path: '/tools/dic
 ---
 
 <ToolLayout
-  title="Dice Roller"
+  title="Dice Roller: D3 to D100 and D%"
   description={description}
   category="Generators"
   schema={schema}
@@ -51,7 +51,7 @@ const schema = [toolSchema({ name: 'Dice Roller', description, path: '/tools/dic
 
   <Fragment slot="sidebar">
     <div class="card side-card">
-      <h3>Fair by design</h3>
+      <h2>Fair by design</h2>
       <p>Rolls use your browser's secure random number generator, run entirely on your device, and nothing is sent or stored.</p>
     </div>
   </Fragment>

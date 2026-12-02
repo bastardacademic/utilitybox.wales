@@ -153,6 +153,7 @@ code, pre {
   padding: var(--space-4);
 }
 
+.side-card h2,
 .side-card h3 {
   margin-bottom: var(--space-2);
   font-size: 1rem;
@@ -325,4 +326,34 @@ tbody th {
 
 @media (max-width: 640px) {
   .container { padding-inline: var(--space-4); }
+}
+
+/* Touch screens: make small controls and link lists at least 44px high, a common minimum for
+   touch targets. Desktop layouts (fine pointers) are unchanged. */
+@media (pointer: coarse) {
+  .copy-btn,
+  .theme-toggle,
+  .nav-toggle {
+    min-height: 44px;
+    min-width: 44px;
+  }
+  .copy-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .related-tools-list a,
+  .guide-related a,
+  .footer-links a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+  .nav-single,
+  .nav-group summary,
+  .nav-group-list a {
+    min-height: 44px;
+    display: flex;
+    align-items: center;
+  }
 }

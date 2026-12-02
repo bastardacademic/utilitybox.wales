@@ -55,7 +55,7 @@ const BUYERS = [
   </div>
 
   <div>
-    <h3 class="pt-compare-heading">The same purchase in each part of the UK</h3>
+    <h2 class="pt-compare-heading">The same purchase in each part of the UK</h2>
     <div class="pt-table-wrap">
       <table id="pt-compare">
         <thead><tr><th scope="col">Where</th><th scope="col">Tax</th><th scope="col">Total</th><th scope="col">Of the price</th></tr></thead>
@@ -197,7 +197,7 @@ const BUYERS = [
   .pt-notes { margin: var(--space-2) 0 0; padding-left: 1.1rem; color: var(--color-text-muted); font-size: 0.9rem; }
   .pt-notes:empty { display: none; }
   .pt-table-wrap { overflow-x: auto; }
-  .pt-compare-heading { font-size: 1rem; margin-bottom: var(--space-2); }
+  .pt-tool .pt-compare-heading { font-size: 1rem; margin-bottom: var(--space-2); }
   /* The script creates the rows, so the td selectors must be :global. */
   table :global(td:nth-child(n + 2)), table th:nth-child(n + 2) { text-align: right; white-space: nowrap; }
   #pt-compare :global(td:nth-child(2)), #pt-compare th:nth-child(2) { text-align: left; }

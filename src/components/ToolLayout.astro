@@ -54,14 +54,14 @@ const breadcrumbSchema = {
       <aside class="tool-side">
         <slot name="sidebar">
           <div class="card side-card">
-            <h3>{t.aboutTool}</h3>
+            <h2>{t.aboutTool}</h2>
             <p>{description}</p>
           </div>
         </slot>
 
         {relatedTools && relatedTools.length > 0 && (
           <div class="card side-card">
-            <h3>{t.relatedTools}</h3>
+            <h2>{t.relatedTools}</h2>
             <ul class="related-tools-list">
               {relatedTools.map((tool) => (
                 <li><a href={tool.href}>{tool.label}</a></li>
@@ -107,6 +107,11 @@ const breadcrumbSchema = {
     grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
     gap: var(--space-5);
     align-items: start;
+  }
+
+  /* Sub-headings inside a tool are h2 (the page's next level after h1) but keep the smaller size. */
+  .tool-main :global(h2) {
+    font-size: 1.2rem;
   }
 
   .tool-main {

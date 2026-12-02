@@ -4,7 +4,7 @@ import BcryptTool from '../../components/tools/BcryptTool.astro';
 import { toolSchema, faqSchema } from '../../utils/seo';
 
 const description =
-  'Free bcrypt hash generator and verifier. Hash a password with a chosen salt round count, or check a password against an existing bcrypt hash — entirely in your browser.';
+  'Free bcrypt hash generator and verifier. Hash a password with your choice of salt rounds, or check one against a bcrypt hash, in your browser.';
 
 const faqs = [
   {
@@ -51,7 +51,7 @@ const schema = [toolSchema({ name: 'Bcrypt Hash Generator', description, path: '
 
   <Fragment slot="sidebar">
     <div class="card side-card">
-      <h3>Runs entirely in your browser</h3>
+      <h2>Runs entirely in your browser</h2>
       <p>Uses the <a href="https://github.com/dcodeIO/bcrypt.js" target="_blank" rel="noopener noreferrer">bcryptjs</a> library — nothing is sent to a server.</p>
     </div>
   </Fragment>

@@ -28,7 +28,7 @@ const schema = [toolSchema({ name: 'Diff Viewer', description, path: '/tools/dif
 ---
 
 <ToolLayout
-  title="Diff Viewer"
+  title="Diff Viewer: Compare Two Texts"
   description={description}
   category="Developer Tools"
   schema={schema}
@@ -41,7 +41,7 @@ const schema = [toolSchema({ name: 'Diff Viewer', description, path: '/tools/dif
 
   <Fragment slot="sidebar">
     <div class="card side-card">
-      <h3>How it works</h3>
+      <h2>How it works</h2>
       <p>Uses a line-by-line comparison (LCS diff), the same approach behind most command-line diff tools. Limited to 2,000 lines per side to stay fast in the browser.</p>
     </div>
   </Fragment>

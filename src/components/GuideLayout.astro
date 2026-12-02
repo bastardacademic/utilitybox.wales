@@ -56,13 +56,13 @@ const schemas = [
 
       <aside class="guide-side">
         <div class="card side-card guide-cta">
-          <h3>Try your own figures</h3>
+          <h2>Try your own figures</h2>
           <p>Every case is different. Use the calculator for your own numbers.</p>
           <a class="btn" href={tool.href}>{tool.label}</a>
         </div>
         {related.length > 0 && (
           <div class="card side-card">
-            <h3>Related guides</h3>
+            <h2>Related guides</h2>
             <ul class="guide-related">
               {related.map((g) => <li><a href={g.path}>{g.title}</a></li>)}
             </ul>

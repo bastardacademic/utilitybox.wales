@@ -33,7 +33,7 @@ const schema = [toolSchema({ name: 'JWT Decoder', description, path: '/tools/jwt
 ---
 
 <ToolLayout
-  title="JWT Decoder"
+  title="JWT Decoder: Read the Header and Payload"
   description={description}
   category="Developer Tools"
   schema={schema}
@@ -46,7 +46,7 @@ const schema = [toolSchema({ name: 'JWT Decoder', description, path: '/tools/jwt
 
   <Fragment slot="sidebar">
     <div class="card side-card">
-      <h3>Decode only</h3>
+      <h2>Decode only</h2>
       <p>This tool reads the header and payload of a JWT — it does not check the signature. Never treat a decoded token as verified.</p>
     </div>
   </Fragment>
