@@ -1,0 +1,62 @@
+---
+import ToolLayout from '../../components/ToolLayout.astro';
+import CheatSheet from '../../components/tools/CheatSheet.astro';
+import { toolSchema, faqSchema } from '../../utils/seo';
+import { KQL_CHEATSHEET } from '../../utils/kqlCheatsheet';
+
+const description =
+  "Free searchable KQL (Kusto) cheatsheet for Log Analytics, Microsoft Sentinel and Defender: where, summarize, bin, join, parse, mv-expand and charts.";
+
+const faqs = [
+  {
+    question: "What is the difference between has and contains?",
+    answer:
+      "has matches whole terms, such as a word between spaces or punctuation, and uses the table index, so it is fast. contains matches any part of a string and has to scan the text, so it is slower on large tables. Use has where you can."
+  },
+  {
+    question: "Is KQL case-sensitive?",
+    answer:
+      "Table names, column names and operators are case-sensitive. String comparisons depend on the operator: == is case-sensitive and =~ is not; has, contains, startswith and in~ ignore case, and their _cs forms do not."
+  },
+  {
+    question: "Why is sort by descending?",
+    answer:
+      "In KQL, sort by (and order by) sorts from highest to lowest unless you add asc. That is the opposite of SQL, where ORDER BY is ascending by default."
+  }
+];
+
+const schema = [toolSchema({ name: 'KQL Cheatsheet', description, path: '/tools/kql-cheatsheet/' }), faqSchema(faqs)];
+---
+
+<ToolLayout
+  title="KQL Cheatsheet"
+  description={description}
+  category="Cheatsheets"
+  schema={schema}
+  relatedTools={[
+    { href: '/tools/sql-cheatsheet/', label: 'SQL Cheatsheet' },
+    { href: '/tools/regex-cheatsheet/', label: 'Regex Cheatsheet' },
+    { href: '/tools/timestamp/', label: 'Unix Timestamp Converter' }
+  ]}
+>
+  <CheatSheet entries={KQL_CHEATSHEET} placeholder="e.g. summarize, has, bin, join, arg_max, parse" />
+
+  <Fragment slot="sidebar">
+    <div class="card side-card">
+      <h2>Where KQL is used</h2>
+      <p>Azure Data Explorer, Azure Monitor Log Analytics, Microsoft Sentinel and Microsoft Defender advanced hunting. The example tables are common Log Analytics and Sentinel tables.</p>
+    </div>
+  </Fragment>
+
+  <Fragment slot="content">
+    <section class="tool-content">
+      <h2>Frequently asked questions</h2>
+      {faqs.map((faq) => (
+        <div class="faq-item">
+          <h3>{faq.question}</h3>
+          <p>{faq.answer}</p>
+        </div>
+      ))}
+    </section>
+  </Fragment>
+</ToolLayout>

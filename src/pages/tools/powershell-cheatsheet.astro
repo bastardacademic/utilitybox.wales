@@ -1,0 +1,62 @@
+---
+import ToolLayout from '../../components/ToolLayout.astro';
+import CheatSheet from '../../components/tools/CheatSheet.astro';
+import { toolSchema, faqSchema } from '../../utils/seo';
+import { POWERSHELL_CHEATSHEET } from '../../utils/powershellCheatsheet';
+
+const description =
+  "Free searchable PowerShell cheatsheet: the pipeline, files, services, networking, operators, functions, error handling and remoting.";
+
+const faqs = [
+  {
+    question: "What is the difference between Windows PowerShell and PowerShell 7?",
+    answer:
+      "Windows PowerShell 5.1 is built into Windows and is no longer getting new features. PowerShell 7 is installed separately, runs on Windows, macOS and Linux, and is where new features go. Most scripts run in both, but a few older Windows modules only work in 5.1."
+  },
+  {
+    question: "Why does PowerShell use -eq instead of ==?",
+    answer:
+      "In PowerShell, > and < redirect output to files, as in other shells, so comparisons use named operators instead: -eq, -ne, -gt, -lt, -ge and -le. They ignore case by default; add a c (for example -ceq) to compare with case."
+  },
+  {
+    question: "Why won't my script run?",
+    answer:
+      "On Windows, the execution policy may block scripts. Set-ExecutionPolicy RemoteSigned -Scope CurrentUser allows your own scripts, and signed scripts from the internet, without admin rights. Execution policy is a safety setting, not a security boundary."
+  }
+];
+
+const schema = [toolSchema({ name: 'PowerShell Cheatsheet', description, path: '/tools/powershell-cheatsheet/' }), faqSchema(faqs)];
+---
+
+<ToolLayout
+  title="PowerShell Cheatsheet"
+  description={description}
+  category="Cheatsheets"
+  schema={schema}
+  relatedTools={[
+    { href: '/tools/bash-cheatsheet/', label: 'Bash Cheatsheet' },
+    { href: '/tools/regex-cheatsheet/', label: 'Regex Cheatsheet' },
+    { href: '/tools/json-formatter/', label: 'JSON Formatter & Validator' }
+  ]}
+>
+  <CheatSheet entries={POWERSHELL_CHEATSHEET} placeholder="e.g. Where-Object, Get-ChildItem, -match, try, Invoke-Command" />
+
+  <Fragment slot="sidebar">
+    <div class="card side-card">
+      <h2>Versions</h2>
+      <p>Works in Windows PowerShell 5.1 and PowerShell 7 unless the entry says otherwise. Entries marked "Windows only" need Windows.</p>
+    </div>
+  </Fragment>
+
+  <Fragment slot="content">
+    <section class="tool-content">
+      <h2>Frequently asked questions</h2>
+      {faqs.map((faq) => (
+        <div class="faq-item">
+          <h3>{faq.question}</h3>
+          <p>{faq.answer}</p>
+        </div>
+      ))}
+    </section>
+  </Fragment>
+</ToolLayout>

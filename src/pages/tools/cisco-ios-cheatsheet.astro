@@ -1,0 +1,62 @@
+---
+import ToolLayout from '../../components/ToolLayout.astro';
+import CheatSheet from '../../components/tools/CheatSheet.astro';
+import { toolSchema, faqSchema } from '../../utils/seo';
+import { CISCO_CHEATSHEET } from '../../utils/ciscoCheatsheet';
+
+const description =
+  "Free searchable Cisco IOS cheatsheet: show commands, interfaces, VLANs, trunks, static routes, OSPF, ACLs, SSH set-up and saving the configuration.";
+
+const faqs = [
+  {
+    question: "What is the difference between running-config and startup-config?",
+    answer:
+      "The running configuration is what the device uses now, held in memory. The startup configuration is saved in NVRAM and loads when the device starts. Changes go into the running configuration straight away, and are lost on a reload unless you save them with copy running-config startup-config."
+  },
+  {
+    question: "Should I use enable password or enable secret?",
+    answer:
+      "Use enable secret. It stores the password as a hash. enable password stores it as plain text, or with weak type 7 encoding if service password-encryption is on, and type 7 is easy to reverse. If both are set, enable secret is used."
+  },
+  {
+    question: "Why does my wildcard mask look back to front?",
+    answer:
+      "ACLs and OSPF network statements use wildcard masks, which are the inverse of a subnet mask: 0 means \"must match\" and 1 means \"ignore\". So 255.255.255.0 as a subnet mask is 0.0.0.255 as a wildcard mask."
+  }
+];
+
+const schema = [toolSchema({ name: 'Cisco IOS Cheatsheet', description, path: '/tools/cisco-ios-cheatsheet/' }), faqSchema(faqs)];
+---
+
+<ToolLayout
+  title="Cisco IOS Cheatsheet"
+  description={description}
+  category="Cheatsheets"
+  schema={schema}
+  relatedTools={[
+    { href: '/tools/network/', label: 'Network / CIDR Calculator' },
+    { href: '/tools/port-lookup/', label: 'Port Number Reference' },
+    { href: '/tools/mac-address/', label: 'MAC Address Formatter' }
+  ]}
+>
+  <CheatSheet entries={CISCO_CHEATSHEET} placeholder="e.g. vlan, trunk, show ip, acl, ssh, ospf" />
+
+  <Fragment slot="sidebar">
+    <div class="card side-card">
+      <h2>Which devices?</h2>
+      <p>Classic Cisco IOS and IOS XE routers and switches. NX-OS (Nexus) and IOS XR use different commands for some tasks.</p>
+    </div>
+  </Fragment>
+
+  <Fragment slot="content">
+    <section class="tool-content">
+      <h2>Frequently asked questions</h2>
+      {faqs.map((faq) => (
+        <div class="faq-item">
+          <h3>{faq.question}</h3>
+          <p>{faq.answer}</p>
+        </div>
+      ))}
+    </section>
+  </Fragment>
+</ToolLayout>

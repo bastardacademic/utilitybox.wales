@@ -1,0 +1,62 @@
+---
+import ToolLayout from '../../components/ToolLayout.astro';
+import CheatSheet from '../../components/tools/CheatSheet.astro';
+import { toolSchema, faqSchema } from '../../utils/seo';
+import { HTML_CSS_CHEATSHEET } from '../../utils/htmlCssCheatsheet';
+
+const description =
+  "Free searchable HTML and CSS cheatsheet: page structure, forms, tables, accessibility, selectors, flexbox, grid, units and responsive design.";
+
+const faqs = [
+  {
+    question: "Should I use flexbox or grid?",
+    answer:
+      "Use flexbox to lay items out in one direction, such as a row of buttons or a navigation bar. Use grid when you need rows and columns together, such as a page layout or a set of cards. They work well together: a grid of cards, each laid out with flexbox."
+  },
+  {
+    question: "What is the difference between rem and em?",
+    answer:
+      "rem is relative to the root font size, usually set on the html element, so 2rem is the same everywhere. em is relative to the font size of the current element, so it grows inside larger text. rem is easier to predict for most sizes."
+  },
+  {
+    question: "Why does every image need alt text?",
+    answer:
+      "Screen readers read the alt text aloud, and browsers show it when an image cannot load. Describe what the image shows or why it is there. For images that are only decoration, use an empty alt=\"\" so screen readers skip them."
+  }
+];
+
+const schema = [toolSchema({ name: 'HTML & CSS Cheatsheet', description, path: '/tools/html-css-cheatsheet/' }), faqSchema(faqs)];
+---
+
+<ToolLayout
+  title="HTML & CSS Cheatsheet"
+  description={description}
+  category="Cheatsheets"
+  schema={schema}
+  relatedTools={[
+    { href: '/tools/color-converter/', label: 'Color Converter' },
+    { href: '/tools/html-entities/', label: 'HTML Entity Encoder' },
+    { href: '/tools/placeholder-image/', label: 'Placeholder Image Generator' }
+  ]}
+>
+  <CheatSheet entries={HTML_CSS_CHEATSHEET} placeholder="e.g. flex, grid, label, alt, media query, clamp" />
+
+  <Fragment slot="sidebar">
+    <div class="card side-card">
+      <h2>Browser support</h2>
+      <p>Everything here works in current versions of the major browsers.</p>
+    </div>
+  </Fragment>
+
+  <Fragment slot="content">
+    <section class="tool-content">
+      <h2>Frequently asked questions</h2>
+      {faqs.map((faq) => (
+        <div class="faq-item">
+          <h3>{faq.question}</h3>
+          <p>{faq.answer}</p>
+        </div>
+      ))}
+    </section>
+  </Fragment>
+</ToolLayout>
