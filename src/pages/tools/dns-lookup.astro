@@ -33,7 +33,7 @@ const schema = [toolSchema({ name: 'DNS Lookup', description, path: '/tools/dns-
 ---
 
 <ToolLayout
-  title="DNS Lookup"
+  title="DNS Lookup: A, MX, TXT and More"
   description={description}
   category="Networking"
   schema={schema}
@@ -43,7 +43,7 @@ const schema = [toolSchema({ name: 'DNS Lookup', description, path: '/tools/dns-
 
   <Fragment slot="sidebar">
     <div class="card side-card">
-      <h3>How this works</h3>
+      <h2>How this works</h2>
       <p>Queries are sent to <a href="https://developers.cloudflare.com/1.1.1.1/encryption/dns-over-https/" target="_blank" rel="noopener noreferrer">Cloudflare's public DNS-over-HTTPS resolver</a> directly from your browser — no lookup data passes through our server.</p>
     </div>
   </Fragment>

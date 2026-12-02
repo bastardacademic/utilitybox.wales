@@ -22,13 +22,13 @@
   <p id="card-status" class="card-status" role="status" aria-live="polite">52 cards in the deck, shuffled.</p>
 
   <section id="card-latest-wrap" hidden>
-    <h3 id="card-latest-title">Your draw</h3>
+    <h2 id="card-latest-title">Your draw</h2>
     <ul class="card-row" id="card-latest" aria-labelledby="card-latest-title"></ul>
     <p class="card-names" id="card-names"></p>
   </section>
 
   <section id="card-earlier-wrap" hidden>
-    <h3>Drawn earlier from this deck</h3>
+    <h2>Drawn earlier from this deck</h2>
     <ul class="card-row card-row-small" id="card-earlier" aria-label="Cards drawn earlier"></ul>
   </section>
 </div>
@@ -188,7 +188,7 @@
   }
 
   section[hidden] { display: none; }
-  section h3 { margin: 0 0 var(--space-3); font-size: 1rem; }
+  section h2 { margin: 0 0 var(--space-3); font-size: 1rem; }
 
   .card-row {
     list-style: none;

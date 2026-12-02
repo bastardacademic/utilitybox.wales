@@ -15,7 +15,7 @@ import {
 } from '../../utils/propertyTax';
 
 const description =
-  'Free stamp duty calculator for the whole UK: Stamp Duty Land Tax in England and Northern Ireland, Land Transaction Tax in Wales, and LBTT in Scotland. For first-time buyers, home movers and additional homes.';
+  'Free stamp duty calculator for England and NI, with LTT for Wales and LBTT for Scotland. For first-time buyers, home movers and additional homes.';
 
 const gbp0 = (n: number) => `£${n.toLocaleString('en-GB')}`;
 const gbp = (n: number) => n.toLocaleString('en-GB', { style: 'currency', currency: 'GBP', maximumFractionDigits: 0 });
@@ -62,7 +62,7 @@ const schema = [
 ---
 
 <ToolLayout
-  title="Stamp Duty Calculator for England, Wales and Scotland"
+  title="Stamp Duty Calculator: England, Wales, Scotland"
   description={description}
   category="Calculators"
   schema={schema}
@@ -76,7 +76,7 @@ const schema = [
 
   <Fragment slot="sidebar">
     <div class="card side-card">
-      <h3>Rates used</h3>
+      <h2>Rates used</h2>
       <p>
         From <a href="https://www.gov.uk/stamp-duty-land-tax/residential-property-rates" rel="noopener noreferrer" target="_blank">GOV.UK</a>,
         the <a href="https://www.gov.wales/land-transaction-tax-rates-and-bands" rel="noopener noreferrer" target="_blank">Welsh Government</a>
@@ -85,7 +85,7 @@ const schema = [
       </p>
     </div>
     <div class="card side-card">
-      <h3>For guidance only</h3>
+      <h2>For guidance only</h2>
       <p>Residential purchases only. It does not cover other reliefs, linked transactions or leases.</p>
     </div>
   </Fragment>

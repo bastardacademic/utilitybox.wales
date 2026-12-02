@@ -5,7 +5,7 @@ import { toolSchema, faqSchema } from '../../utils/seo';
 import { STATUS_SERVICES } from '../../utils/serviceStatus';
 
 const description =
-  'Is it down? Check whether a website is reachable from your connection, and see live outage status for popular services like GitHub, Cloudflare, OpenAI and Discord.';
+  'Is it down? Check whether a website is reachable from your connection, and see live outage status for services such as GitHub, Cloudflare and Discord.';
 
 const faqs = [
   {
@@ -57,7 +57,7 @@ const schema = [toolSchema({ name: 'Is It Down? Status Checker', description, pa
 
   <Fragment slot="sidebar">
     <div class="card side-card">
-      <h3>How this works</h3>
+      <h2>How this works</h2>
       <p>
         Everything is checked <strong>from your browser</strong>, and only when you click: the website test connects to the
         address you type, and the service board reads each provider's own public status feed. Nothing is contacted just by

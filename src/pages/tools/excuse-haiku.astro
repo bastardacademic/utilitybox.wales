@@ -4,7 +4,7 @@ import ExcuseHaiku from '../../components/tools/ExcuseHaiku.astro';
 import { toolSchema, faqSchema } from '../../utils/seo';
 
 const description =
-  'A new excuse haiku every day: one borrowed sysadmin or developer excuse, fitted into a 5-7-5 haiku with original framing lines. Go back through earlier days, or ask for another excuse.';
+  'A new excuse haiku every day: a borrowed sysadmin or developer excuse, fitted into a 5-7-5 haiku. Go back through earlier days, or ask for another.';
 
 const faqs = [
   {
@@ -47,7 +47,7 @@ const schema = [toolSchema({ name: 'Excuse Haiku', description, path: '/tools/ex
 
   <Fragment slot="sidebar">
     <div class="card side-card">
-      <h3>A new one every day</h3>
+      <h2>A new one every day</h2>
       <p>The haiku changes at midnight UK time. Everyone sees the same one, so you can blame it on the haiku in the stand-up.</p>
     </div>
   </Fragment>

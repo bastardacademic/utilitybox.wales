@@ -4,7 +4,7 @@ import CardRandomiser from '../../components/tools/CardRandomiser.astro';
 import { toolSchema, faqSchema } from '../../utils/seo';
 
 const description =
-  'Free random playing card generator. Draw one or more cards from a shuffled standard 52-card deck, with or without putting them back, or shuffle and show the whole deck.';
+  'Free random playing card generator. Draw cards from a shuffled 52-card deck, with or without putting them back, or shuffle the whole deck.';
 
 const faqs = [
   {
@@ -51,7 +51,7 @@ const schema = [toolSchema({ name: 'Playing Card Randomiser', description, path:
 
   <Fragment slot="sidebar">
     <div class="card side-card">
-      <h3>A real deck's worth of cards</h3>
+      <h2>A real deck's worth of cards</h2>
       <p>All 52 standard cards, shuffled on your device with a secure random generator. Nothing is sent or stored.</p>
     </div>
   </Fragment>
