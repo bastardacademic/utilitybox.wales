@@ -77,6 +77,7 @@ Free online calculators and everyday utility tools, built with [Astro](https://a
 - PowerShell cheatsheet (Windows PowerShell 5.1 and PowerShell 7; Windows-only cmdlets marked)
 - HTML & CSS cheatsheet (structure, forms, accessibility, selectors, flexbox, grid, responsive design)
 - KQL cheatsheet (Log Analytics, Microsoft Sentinel, Defender advanced hunting)
+- SI units cheatsheet (base units and their defining constants, all 24 prefixes, derived units, writing rules, conversions marked exact or rounded)
 
 ## Project structure
 
@@ -99,6 +100,7 @@ src/
     Layout.astro     Base HTML shell: header, nav, dark mode toggle, footer
   pages/
     index.astro      Home page / tools directory
+    [category]/index.astro  One landing page per category (/calculators/, /networking/ ...), from toolCatalog.ts
     tools/*.astro     One route per tool
   styles/
     global.css        CSS variables, dark mode, base styles. The base look is "paper" (after Excuse Haiku): warm paper and ink
@@ -150,7 +152,9 @@ src/
     excelCheatsheet.ts                           Excel formula/shortcut cheatsheet reference data
     sqlCheatsheet.ts                             SQL cheatsheet reference data
     ciscoCheatsheet.ts, pythonCheatsheet.ts, powershellCheatsheet.ts,
-    htmlCssCheatsheet.ts, kqlCheatsheet.ts      Reference data for the newer cheatsheets
+    htmlCssCheatsheet.ts, kqlCheatsheet.ts,
+    siCheatsheet.ts                              Reference data for the newer cheatsheets
+    toolCatalog.ts                               The tool list by category: used by the homepage and the category pages
     dice.ts                                      Secure random ints, dice rolling (D3-D100, D%, advantage), 52-card deck + shuffle
     urlEncoding.ts                          URL component/full-URI encoding
     timestamp.ts                             Unix timestamp conversion

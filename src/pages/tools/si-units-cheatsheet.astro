@@ -1,0 +1,62 @@
+---
+import ToolLayout from '../../components/ToolLayout.astro';
+import CheatSheet from '../../components/tools/CheatSheet.astro';
+import { toolSchema, faqSchema } from '../../utils/seo';
+import { SI_CHEATSHEET } from '../../utils/siCheatsheet';
+
+const description =
+  'Free searchable SI units cheatsheet: the 7 base units, all 24 prefixes, derived units, rules for writing units, and common conversions to SI.';
+
+const faqs = [
+  {
+    question: 'What are the seven SI base units?',
+    answer:
+      'The metre (length), kilogram (mass), second (time), ampere (electric current), kelvin (temperature), mole (amount of substance) and candela (luminous intensity). Every other SI unit, such as the newton or the watt, is made from these.'
+  },
+  {
+    question: 'Why does the kilogram have a prefix in its name?',
+    answer:
+      'For historical reasons, the kilogram, not the gram, became the base unit of mass. Prefixes are still added to the gram, so a millionth of a kilogram is a milligram (mg), not a microkilogram.'
+  },
+  {
+    question: 'Is a kilobyte 1,000 or 1,024 bytes?',
+    answer:
+      'In the SI, kilo always means 1,000, so a kilobyte (kB) is 1,000 bytes. For 1,024 bytes, the IEC binary prefixes are used: a kibibyte (KiB). Some software still uses kB for 1,024 bytes, which is why disk sizes can look different in different places.'
+  }
+];
+
+const schema = [toolSchema({ name: 'SI Units Cheatsheet', description, path: '/tools/si-units-cheatsheet/' }), faqSchema(faqs)];
+---
+
+<ToolLayout
+  title="SI Units Cheatsheet"
+  description={description}
+  category="Cheatsheets"
+  schema={schema}
+  relatedTools={[
+    { href: '/tools/measurements/', label: 'Unit Converter' },
+    { href: '/tools/scientific/', label: 'Scientific Calculator' },
+    { href: '/tools/bandwidth/', label: 'Bandwidth Calculator' }
+  ]}
+>
+  <CheatSheet entries={SI_CHEATSHEET} placeholder="e.g. newton, mega, kelvin, mile, kWh" />
+
+  <Fragment slot="sidebar">
+    <div class="card side-card">
+      <h2>Source</h2>
+      <p>The SI Brochure, 9th edition (BIPM, 2019), and the 2022 decision that added ronna, quetta, ronto and quecto. Conversions say whether they are exact or rounded.</p>
+    </div>
+  </Fragment>
+
+  <Fragment slot="content">
+    <section class="tool-content">
+      <h2>Frequently asked questions</h2>
+      {faqs.map((faq) => (
+        <div class="faq-item">
+          <h3>{faq.question}</h3>
+          <p>{faq.answer}</p>
+        </div>
+      ))}
+    </section>
+  </Fragment>
+</ToolLayout>
