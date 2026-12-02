@@ -1,0 +1,297 @@
+---
+// Excuse Haiku: a daily 5-7-5 haiku built from a borrowed sysadmin or developer excuse and
+// original framing lines. Ported from the standalone Excuse Haiku site. The data file
+// (public/data/excuse-haiku.json) comes from that project's build/build.py; rebuild it there
+// and copy it here. With the same data file, a date gives the same haiku on both sites.
+---
+
+<div class="eh">
+  <div class="eh-card">
+    <div class="eh-ticket">
+      <span id="eh-ticket">INC-…</span>
+      <span id="eh-season"></span>
+      <time id="eh-date"></time>
+    </div>
+
+    <figure class="eh-poem" id="eh-poem" aria-live="polite">
+      <noscript><p>No JavaScript, so</p><p class="borrowed">the excuse cannot be shown</p><p>works as designed, then</p></noscript>
+    </figure>
+
+    <p class="eh-credit" id="eh-credit"></p>
+  </div>
+
+  <div class="eh-nav" role="group" aria-label="Haiku navigation">
+    <button type="button" class="btn btn-secondary" id="eh-prev" title="Previous day">← Yesterday</button>
+    <button type="button" class="btn btn-secondary" id="eh-next" title="Next day">Tomorrow →</button>
+    <button type="button" class="btn" id="eh-another">Another excuse</button>
+  </div>
+
+  <div class="result-actions eh-actions">
+    <button type="button" class="copy-btn" id="eh-share">🔗 Share this day</button>
+    <button type="button" class="copy-btn" id="eh-copy">Copy haiku</button>
+  </div>
+  <span class="visually-hidden" id="eh-status" role="status"></span>
+</div>
+
+<script>
+  import { copyShareLink } from '../../utils/shareLink';
+
+  interface Entry { s: string | number; t?: string; l?: string[] }
+  interface HaikuData {
+    frames: Record<'open5' | 'mid7' | 'close5', Record<string, string[]>>;
+    pools: { split575: Entry[]; split57: Entry[]; split75: Entry[]; seven: Entry[]; five: Entry[] };
+    sources: Record<string, { name: string; url: string }>;
+  }
+  type Line = [string, 0 | 1];
+
+  const TZ = 'Europe/London';
+  const $ = (id: string) => document.getElementById(id) as HTMLElement;
+
+  // Today's date in UK time, as YYYY-MM-DD.
+  const todayISO = () => new Intl.DateTimeFormat('en-CA', { timeZone: TZ }).format(new Date());
+  // A real date only: some browsers accept 2026-02-30 and read it as 2 March, so the date must read back unchanged.
+  const isISO = (s: string) => {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(s)) return false;
+    const d = new Date(s + 'T12:00:00Z');
+    return !isNaN(d.getTime()) && d.toISOString().slice(0, 10) === s;
+  };
+  const shiftISO = (iso: string, days: number) => {
+    const d = new Date(iso + 'T12:00:00Z');
+    d.setUTCDate(d.getUTCDate() + days);
+    return d.toISOString().slice(0, 10);
+  };
+
+  // FNV-1a hash -> mulberry32 PRNG: the same date always gives the same haiku.
+  const hash = (s: string) => {
+    let h = 0x811c9dc5;
+    for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193); }
+    return h >>> 0;
+  };
+  const rng = (seed: number) => () => {
+    seed = (seed + 0x6d2b79f5) >>> 0;
+    let t = seed;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+
+  const seasonOf = (iso: string) => {
+    const m = Number(iso.slice(5, 7));
+    return m === 12 || m <= 2 ? 'winter' : m <= 5 ? 'spring' : m <= 8 ? 'summer' : 'autumn';
+  };
+
+  function compose(data: HaikuData, seedKey: string, season: string): { lines: Line[]; src: Entry['s'] } {
+    const r = rng(hash(seedKey));
+    const pick = <T,>(arr: T[]) => arr[Math.floor(r() * arr.length)];
+    const frame = (slot: 'open5' | 'mid7' | 'close5') => {
+      const f = data.frames[slot];
+      const seasonal = f[season] || [];
+      return seasonal.length && r() < 0.4 ? pick(seasonal) : pick(f.any);
+    };
+    const P = data.pools;
+    // Weighted choice of form. Borrowed lines (1) render upright; framing lines (0) in italics.
+    const forms: [number, () => { lines: Line[]; src: Entry['s'] }][] = [
+      [8, () => { const e = pick(P.split575); return { lines: e.l!.map((t) => [t, 1] as Line), src: e.s }; }],
+      [18, () => { const e = pick(P.split57); return { lines: [[e.l![0], 1], [e.l![1], 1], [frame('close5'), 0]], src: e.s }; }],
+      [18, () => { const e = pick(P.split75); return { lines: [[frame('open5'), 0], [e.l![0], 1], [e.l![1], 1]], src: e.s }; }],
+      [30, () => { const e = pick(P.seven); return { lines: [[frame('open5'), 0], [e.t!, 1], [frame('close5'), 0]], src: e.s }; }],
+      [13, () => { const e = pick(P.five); return { lines: [[e.t!, 1], [frame('mid7'), 0], [frame('close5'), 0]], src: e.s }; }],
+      [13, () => { const e = pick(P.five); return { lines: [[frame('open5'), 0], [frame('mid7'), 0], [e.t!, 1]], src: e.s }; }],
+    ];
+    let roll = r() * forms.reduce((a, [w]) => a + w, 0);
+    for (const [w, make] of forms) { if ((roll -= w) < 0) return make(); }
+    return forms[3][1]();
+  }
+
+  let data: HaikuData;
+  let today = todayISO();
+  let current = today;
+  let extra = 0;
+
+  const poemText = () => [...$('eh-poem').querySelectorAll('p')].map((p) => p.textContent).join('\n');
+
+  function render() {
+    const season = seasonOf(current);
+    const key = extra ? `${current}#${extra}` : current;
+    const h = compose(data, key, season);
+
+    const poem = $('eh-poem');
+    poem.replaceChildren(...h.lines.map(([text, borrowed]) => {
+      const p = document.createElement('p');
+      p.textContent = text;
+      if (borrowed) p.className = 'borrowed';
+      return p;
+    }));
+    poem.classList.remove('fade'); void poem.offsetWidth; poem.classList.add('fade');
+
+    const src = data.sources[h.src as string];
+    const credit = $('eh-credit');
+    credit.replaceChildren('Upright lines from ');
+    const a = document.createElement('a');
+    a.href = src.url; a.textContent = src.name; a.rel = 'noopener noreferrer'; a.target = '_blank';
+    credit.append(a, '. Slanted lines are original framing.');
+
+    const d = new Date(current + 'T12:00:00Z');
+    const date = $('eh-date') as HTMLTimeElement;
+    date.dateTime = current;
+    date.textContent = d.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
+    $('eh-ticket').textContent = `INC-${current.replaceAll('-', '')}${extra ? '-' + String(extra).padStart(2, '0') : ''}`;
+    $('eh-season').textContent = season;
+    ($('eh-next') as HTMLButtonElement).disabled = current >= today;
+    $('eh-status').textContent = h.lines.map(([t]) => t).join(' / ');
+  }
+
+  function go(iso: string, push = true) {
+    current = iso > today ? today : iso;
+    extra = 0;
+    if (push) {
+      const url = new URL(location.href);
+      if (current === today) url.searchParams.delete('d'); else url.searchParams.set('d', current);
+      history.pushState({ d: current }, '', url);
+    }
+    render();
+  }
+
+  function fromUrl(): string {
+    const d = new URLSearchParams(location.search).get('d');
+    return d && isISO(d) ? d : today;
+  }
+
+  $('eh-prev').addEventListener('click', () => data && go(shiftISO(current, -1)));
+  $('eh-next').addEventListener('click', () => data && go(shiftISO(current, 1)));
+  $('eh-another').addEventListener('click', () => { if (!data) return; extra = (extra % 99) + 1; render(); });
+
+  const copyBtn = $('eh-copy') as HTMLButtonElement;
+  copyBtn.addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText(poemText());
+      copyBtn.textContent = 'Copied!';
+    } catch {
+      copyBtn.textContent = 'Copy failed';
+    }
+    setTimeout(() => { copyBtn.textContent = 'Copy haiku'; }, 1500);
+  });
+  const shareBtn = $('eh-share') as HTMLButtonElement;
+  shareBtn.addEventListener('click', () => copyShareLink({ d: current }, shareBtn));
+
+  window.addEventListener('popstate', () => { if (data) go(fromUrl(), false); });
+
+  // A tab can stay open past midnight: move on to the new day's haiku when it comes back
+  // to the front, if it was showing today's.
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden || !data) return;
+    const now = todayISO();
+    if (now !== today) {
+      const wasToday = current === today && !new URLSearchParams(location.search).get('d');
+      today = now;
+      if (wasToday) go(today, false); else render();
+    }
+  });
+
+  fetch('/data/excuse-haiku.json', { cache: 'no-cache' })
+    .then((r) => { if (!r.ok) throw new Error(String(r.status)); return r.json(); })
+    .then((json: HaikuData) => { data = json; today = todayISO(); go(fromUrl(), false); })
+    .catch(() => {
+      $('eh-poem').innerHTML = '<p>Excuses are lost</p><p class="borrowed">the server did not send them</p><p>please try again soon</p>';
+      $('eh-credit').textContent = '';
+    });
+</script>
+
+<style>
+  .eh {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+  }
+
+  /* The paper look from the original Excuse Haiku site. It keeps its own colours, so it does
+     not follow the seasonal palettes, but it does follow the site's light and dark mode. */
+  .eh-card {
+    --eh-paper: #f4efe6;
+    --eh-ink: #24211d;
+    --eh-ink-soft: #6b645a;
+    --eh-rule: #d9d0c1;
+    --eh-seal: #b4432f;
+    background: var(--eh-paper);
+    color: var(--eh-ink);
+    border: 1px solid var(--eh-rule);
+    border-radius: var(--radius-md);
+    padding: var(--space-5) var(--space-5) var(--space-4);
+    font-family: ui-serif, 'Iowan Old Style', 'Palatino Linotype', Palatino, Georgia, serif;
+  }
+  @media (prefers-color-scheme: dark) {
+    :global(:root:not([data-theme='light'])) .eh-card {
+      --eh-paper: #1e1c19;
+      --eh-ink: #ece6da;
+      --eh-ink-soft: #a39b8e;
+      --eh-rule: #34302a;
+      --eh-seal: #e0735c;
+    }
+  }
+  :global(:root[data-theme='dark']) .eh-card {
+    --eh-paper: #1e1c19;
+    --eh-ink: #ece6da;
+    --eh-ink-soft: #a39b8e;
+    --eh-rule: #34302a;
+    --eh-seal: #e0735c;
+  }
+
+  .eh-ticket {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--space-2);
+    flex-wrap: wrap;
+    color: var(--eh-ink-soft);
+    border-bottom: 1px solid var(--eh-rule);
+    padding-bottom: 0.6rem;
+    margin-bottom: 2rem;
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    letter-spacing: 0.02em;
+  }
+
+  .eh-poem {
+    margin: 0;
+    padding: 0 0 0 1.6rem;
+    border-left: 3px solid var(--eh-seal);
+    min-height: 4.4em;
+  }
+  .eh-poem :global(p) {
+    margin: 0;
+    font-size: clamp(1.15rem, 4vw, 1.8rem);
+    line-height: 1.45;
+    font-style: italic;
+    /* A line that must wrap continues with a hanging indent. */
+    padding-left: 1em;
+    text-indent: -1em;
+  }
+  .eh-poem :global(p + p) { margin-top: 0.15em; }
+  .eh-poem :global(p:nth-child(2)) { padding-left: 2.2em; }
+  .eh-poem :global(p:nth-child(3)) { padding-left: 1.4em; }
+  .eh-poem :global(p.borrowed) { font-style: normal; }
+  .eh-poem:global(.fade) { animation: eh-fade 0.5s ease-out; }
+  @keyframes eh-fade { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+  @media (prefers-reduced-motion: reduce) { .eh-poem:global(.fade) { animation: none; } }
+  @media (max-width: 480px) {
+    .eh-card { padding-inline: var(--space-4); }
+    .eh-poem { padding-left: 1rem; }
+    .eh-poem :global(p:nth-child(2)) { padding-left: 1.6em; }
+    .eh-poem :global(p:nth-child(3)) { padding-left: 1.2em; }
+  }
+
+  .eh-credit {
+    margin: 1.8rem 0 0;
+    color: var(--eh-ink-soft);
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+  }
+  .eh-credit :global(a) { color: inherit; text-decoration: underline; }
+
+  .eh-nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+  }
+  .eh-nav #eh-another { margin-left: auto; }
+  .eh-actions { justify-content: flex-end; }
+</style>
