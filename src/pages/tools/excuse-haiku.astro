@@ -1,0 +1,78 @@
+---
+import ToolLayout from '../../components/ToolLayout.astro';
+import ExcuseHaiku from '../../components/tools/ExcuseHaiku.astro';
+import { toolSchema, faqSchema } from '../../utils/seo';
+
+const description =
+  'A new excuse haiku every day: one borrowed sysadmin or developer excuse, fitted into a 5-7-5 haiku with original framing lines. Go back through earlier days, or ask for another excuse.';
+
+const faqs = [
+  {
+    question: 'How is the haiku chosen?',
+    answer:
+      'Your browser builds it from the date in UK time, so everyone sees the same haiku on the same day. Nothing is stored on a server and there is no database. "Another excuse" gives a different haiku for the same day, and the arrows move a day at a time.'
+  },
+  {
+    question: 'Which lines are borrowed?',
+    answer:
+      'Upright lines are the borrowed excuse. Slanted lines are original framing lines written for this generator, and some of them change with the season. The credit under each haiku links to the list its excuse came from.'
+  },
+  {
+    question: 'How are the syllables counted?',
+    answer:
+      'With the CMU Pronouncing Dictionary, then a rule-based guess for words it does not know, then a short list of manual fixes. Only excuses that count to 5 or 7 syllables, or that split at a word boundary into 5 and 7, are used. English syllable counts are not always clear-cut, so blame the dictionary for any line that scans badly.'
+  },
+  {
+    question: 'Can I share a particular day?',
+    answer:
+      'Yes. "Share this day" copies a link that ends in ?d= and the date, for example ?d=2026-12-02. Anyone who opens it sees that day\'s haiku.'
+  }
+];
+
+const schema = [toolSchema({ name: 'Excuse Haiku', description, path: '/tools/excuse-haiku/' }), faqSchema(faqs)];
+---
+
+<ToolLayout
+  title="Excuse Haiku"
+  description={description}
+  category="Generators"
+  schema={schema}
+  relatedTools={[
+    { href: '/tools/is-it-down/', label: 'Is It Down? Status Checker' },
+    { href: '/tools/http-status/', label: 'HTTP Status Code Reference' },
+    { href: '/tools/lorem/', label: 'Lorem Ipsum Generator' }
+  ]}
+>
+  <ExcuseHaiku />
+
+  <Fragment slot="sidebar">
+    <div class="card side-card">
+      <h3>A new one every day</h3>
+      <p>The haiku changes at midnight UK time. Everyone sees the same one, so you can blame it on the haiku in the stand-up.</p>
+    </div>
+  </Fragment>
+
+  <Fragment slot="content">
+    <section class="tool-content">
+      <h2>Where the excuses come from</h2>
+      <p>
+        The borrowed lines come from two public lists. The
+        <a href="https://gist.github.com/chuckwagoncomputing/ff980f81482b5894c824" rel="noopener noreferrer" target="_blank">BOFH excuses list</a>
+        is a copy of Jeff Ballard's
+        <a href="http://pages.cs.wisc.edu/~ballard/bofh/" rel="noopener noreferrer" target="_blank">BOFH-style excuse server</a>,
+        which is based on the Bastard Operator From Hell stories by Simon Travaglia. The developer excuses come from
+        the <a href="https://github.com/michelegera/devexcuses-api" rel="noopener noreferrer" target="_blank">devexcuses-api</a>
+        project on GitHub, which is published under the GPL-3.0 licence. The excuses are used unchanged, apart from where a
+        line is split to fit the 5-7-5 pattern.
+      </p>
+
+      <h2>Frequently asked questions</h2>
+      {faqs.map((faq) => (
+        <div class="faq-item">
+          <h3>{faq.question}</h3>
+          <p>{faq.answer}</p>
+        </div>
+      ))}
+    </section>
+  </Fragment>
+</ToolLayout>
