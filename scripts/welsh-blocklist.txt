@@ -1,0 +1,4 @@
+# Welsh words to leave out of the Welsh word unscrambler, one per line.
+# The Bangor lexicon is not filtered for rude or offensive words. Add any you find here,
+# then rebuild the list:
+#   python3 scripts/build-welsh-words.py path/to/lecsicon_cc0.txt

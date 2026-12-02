@@ -1,0 +1,71 @@
+---
+import ToolLayout from '../../components/ToolLayout.astro';
+import WelshUnscrambler from '../../components/tools/WelshUnscrambler.astro';
+import { toolSchema, faqSchema } from '../../utils/seo';
+
+const alternates = { en: '/tools/welsh-word-unscrambler/', cy: '/cy/offer/datryswr-geiriau/' };
+const description =
+  'Find every Welsh word you can make from a set of letters. Counts ch, dd, ff, ng, ll, ph, rh and th as single letters, as in the Welsh alphabet, with a switch to count them separately.';
+
+const faqs = [
+  {
+    question: 'Why are ll and dd counted as one letter?',
+    answer:
+      'In the Welsh alphabet, ch, dd, ff, ng, ll, ph, rh and th are each a single letter. So "llyfr" has four letters: ll, y, f and r. Untick the box to count every letter separately instead, as an English word game would.'
+  },
+  {
+    question: 'What about words like "dangos", where ng is two letters?',
+    answer:
+      'Some words can be read in more than one way, because the same two letters can be one Welsh letter or two separate letters. The unscrambler tries every reading, and a word matches if any reading fits your letters.'
+  },
+  {
+    question: 'How do I type a double letter as two separate tiles?',
+    answer: 'Put a hyphen, comma or space between them. For example, "l-l y f r" is five tiles: l, l, y, f and r.'
+  },
+  {
+    question: 'Do accents matter?',
+    answer:
+      'Yes. An accented letter such as â or ŵ is treated as a different letter from a or w, so "dwr" does not find "dŵr". Use the accent buttons if your keyboard has no Welsh accents.'
+  },
+  {
+    question: 'Where do the words come from?',
+    answer:
+      'From Lecsicon Cymraeg Bangor, a lexicon of Welsh word forms released under the CC0 licence by the Language Technologies Unit at Bangor University. The unscrambler uses about 209,000 base forms: it leaves out mutated forms (such as "alwad" from "galwad"), names, and anything with numbers or punctuation. The list has not been checked for rude words.'
+  }
+];
+
+const schema = [toolSchema({ name: 'Welsh Word Unscrambler', description, path: alternates.en }), faqSchema(faqs)];
+---
+
+<ToolLayout
+  title="Welsh Word Unscrambler"
+  description={description}
+  category="Word Games"
+  schema={schema}
+  alternates={alternates}
+  relatedTools={[
+    { href: '/tools/unscrambler/', label: 'Word Unscrambler (English)' },
+    { href: '/tools/anagram/', label: 'Anagram Solver' }
+  ]}
+>
+  <WelshUnscrambler />
+
+  <Fragment slot="sidebar">
+    <div class="card side-card">
+      <h3>Welsh letters</h3>
+      <p>a b c ch d dd e f ff g ng h i j l ll m n o p ph r rh s t th u w y</p>
+    </div>
+  </Fragment>
+
+  <Fragment slot="content">
+    <section class="tool-content">
+      <h2>Frequently asked questions</h2>
+      {faqs.map((faq) => (
+        <div class="faq-item">
+          <h3>{faq.question}</h3>
+          <p>{faq.answer}</p>
+        </div>
+      ))}
+    </section>
+  </Fragment>
+</ToolLayout>

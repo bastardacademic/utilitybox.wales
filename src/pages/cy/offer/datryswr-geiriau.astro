@@ -1,0 +1,69 @@
+---
+// Welsh version of /tools/welsh-word-unscrambler/. Drafted by Claude; needs checking by a fluent Welsh speaker.
+import ToolLayout from '../../../components/ToolLayout.astro';
+import WelshUnscrambler from '../../../components/tools/WelshUnscrambler.astro';
+import { toolSchema, faqSchema } from '../../../utils/seo';
+
+const alternates = { en: '/tools/welsh-word-unscrambler/', cy: '/cy/offer/datryswr-geiriau/' };
+const description =
+  "Dewch o hyd i bob gair Cymraeg y gallwch ei wneud o set o lythrennau. Mae'n cyfrif ch, dd, ff, ng, ll, ph, rh a th fel un llythyren yr un, fel yn yr wyddor Gymraeg.";
+
+const faqs = [
+  {
+    question: "Pam mae ll a dd yn cyfrif fel un llythyren?",
+    answer:
+      "Yn yr wyddor Gymraeg, mae ch, dd, ff, ng, ll, ph, rh a th yn un llythyren yr un. Felly mae gan \"llyfr\" bedair llythyren: ll, y, f ac r. Tynnwch y tic o'r blwch i gyfrif pob llythyren ar wahân."
+  },
+  {
+    question: "Beth am eiriau fel \"dangos\", lle mae ng yn ddwy lythyren?",
+    answer:
+      "Mae modd darllen rhai geiriau mewn mwy nag un ffordd, oherwydd gall yr un ddwy lythyren fod yn un llythyren Gymraeg neu'n ddwy lythyren ar wahân. Mae'r datryswr yn rhoi cynnig ar bob ffordd, ac mae gair yn cyfateb os yw unrhyw un ohonynt yn ffitio eich llythrennau."
+  },
+  {
+    question: "Sut mae teipio llythyren ddwbl fel dwy deilsen ar wahân?",
+    answer: "Rhowch gysylltnod, coma neu fwlch rhyngddynt. Er enghraifft, mae \"l-l y f r\" yn bum teilsen: l, l, y, f ac r."
+  },
+  {
+    question: "Ydy acenion yn bwysig?",
+    answer:
+      "Ydyn. Mae llythyren ag acen, fel â neu ŵ, yn wahanol i a neu w, felly nid yw \"dwr\" yn dod o hyd i \"dŵr\". Defnyddiwch y botymau acen os nad oes acenion Cymraeg ar eich bysellfwrdd."
+  },
+  {
+    question: "O ble mae'r geiriau'n dod?",
+    answer:
+      "O Lecsicon Cymraeg Bangor, lecsicon o ffurfiau geiriau Cymraeg a ryddhawyd o dan y drwydded CC0 gan yr Uned Technolegau Iaith ym Mhrifysgol Bangor. Mae'r datryswr yn defnyddio tua 209,000 o ffurfiau sylfaenol: nid yw'n cynnwys ffurfiau wedi'u treiglo (fel \"alwad\" o \"galwad\"), enwau priod, na dim sy'n cynnwys rhifau neu atalnodi. Nid yw'r rhestr wedi'i gwirio am eiriau anweddus."
+  }
+];
+
+const schema = [toolSchema({ name: 'Datryswr Geiriau Cymraeg', description, path: alternates.cy, inLanguage: 'cy' }), faqSchema(faqs)];
+---
+
+<ToolLayout
+  title="Datryswr Geiriau Cymraeg"
+  description={description}
+  category="Gemau geiriau"
+  schema={schema}
+  lang="cy"
+  alternates={alternates}
+>
+  <WelshUnscrambler lang="cy" />
+
+  <Fragment slot="sidebar">
+    <div class="card side-card">
+      <h3>Yr wyddor Gymraeg</h3>
+      <p>a b c ch d dd e f ff g ng h i j l ll m n o p ph r rh s t th u w y</p>
+    </div>
+  </Fragment>
+
+  <Fragment slot="content">
+    <section class="tool-content" lang="cy">
+      <h2>Cwestiynau cyffredin</h2>
+      {faqs.map((faq) => (
+        <div class="faq-item">
+          <h3>{faq.question}</h3>
+          <p>{faq.answer}</p>
+        </div>
+      ))}
+    </section>
+  </Fragment>
+</ToolLayout>

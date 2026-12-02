@@ -76,6 +76,7 @@ export const UI = {
 export const CY_NAV = [
   { label: 'Treth Trafodiadau Tir', links: [{ href: '/cy/offer/treth-trafodiadau-tir/', label: 'Treth Trafodiadau Tir' }] },
   { label: 'Cyfrifiannell Cyflog', links: [{ href: '/cy/offer/cyfrifiannell-cyflog/', label: 'Cyfrifiannell Cyflog' }] },
+  { label: 'Datryswr Geiriau', links: [{ href: '/cy/offer/datryswr-geiriau/', label: 'Datryswr Geiriau' }] },
   { label: 'Pob offeryn (Saesneg)', links: [{ href: '/', label: 'Pob offeryn (Saesneg)' }] }
 ];
 
@@ -267,5 +268,45 @@ export const SALARY_UI = {
     summaryHeader: 'Blwyddyn / Mis / Wythnos',
     summaryRates: 'Cyfraddau treth incwm a ddefnyddiwyd',
     summaryEffective: 'Cyfradd dreth effeithiol'
+  }
+};
+
+/** Welsh word unscrambler (WelshUnscrambler.astro). */
+export const WELSH_WORDS_UI = {
+  en: {
+    letters: 'Your letters',
+    placeholder: 'e.g. llyfr',
+    accents: 'Add an accented letter',
+    welshTiles: 'Count ch, dd, ff, ng, ll, ph, rh and th as one letter each, as in the Welsh alphabet',
+    tilesHint: 'Typed together, a double letter is one tile (ll). To keep the letters as two tiles, put a hyphen between them (l-l).',
+    useAll: 'Only show words that use every letter',
+    find: 'Find words',
+    empty: 'Enter some letters first.',
+    searching: 'Searching…',
+    none: 'No matching words found.',
+    found: (n: number) => `Found ${n.toLocaleString('en-GB')} word${n === 1 ? '' : 's'}.`,
+    more: (n: number) => `and ${n.toLocaleString('en-GB')} more`,
+    loadError: 'Could not load the word list. Please try again.',
+    group: (n: number) => `${n} letter${n === 1 ? '' : 's'}`,
+    credit: 'Uses Lecsicon Cymraeg Bangor, released by the Language Technologies Unit, Bangor University.',
+    unfiltered: 'The word list has not been checked for rude words.'
+  },
+  cy: {
+    letters: 'Eich llythrennau',
+    placeholder: 'e.e. llyfr',
+    accents: 'Ychwanegu llythyren ag acen',
+    welshTiles: "Cyfrif ch, dd, ff, ng, ll, ph, rh a th fel un llythyren yr un, fel yn yr wyddor Gymraeg",
+    tilesHint: "Wedi'i theipio gyda'i gilydd, mae llythyren ddwbl yn un deilsen (ll). I'w cadw'n ddwy deilsen, rhowch gysylltnod rhyngddynt (l-l).", // CHECK: "teilsen" for a game tile
+    useAll: "Dangos dim ond geiriau sy'n defnyddio pob llythyren",
+    find: 'Chwilio am eiriau',
+    empty: 'Rhowch rai llythrennau yn gyntaf.',
+    searching: 'Yn chwilio…',
+    none: "Dim geiriau'n cyfateb.",
+    found: (n: number) => (n === 1 ? 'Wedi dod o hyd i 1 gair.' : `Wedi dod o hyd i ${n.toLocaleString('cy-GB')} o eiriau.`), // CHECK: number + "o eiriau"
+    more: (n: number) => `a ${n.toLocaleString('cy-GB')} arall`,
+    loadError: "Methu llwytho'r rhestr eiriau. Rhowch gynnig arall arni.",
+    group: (n: number) => `${n} llythyren`,
+    credit: 'Yn defnyddio Lecsicon Cymraeg Bangor, a ryddhawyd gan yr Uned Technolegau Iaith, Prifysgol Bangor.',
+    unfiltered: "Nid yw'r rhestr eiriau wedi'i gwirio am eiriau anweddus."
   }
 };
