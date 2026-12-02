@@ -1,4 +1,5 @@
 import type { APIRoute } from 'astro';
+import { TOOL_GROUPS } from '../utils/toolCatalog';
 
 const SITE = 'https://utilitybox.wales';
 
@@ -76,7 +77,9 @@ const PAGES: { path: string; priority: string; changefreq: string }[] = [
   { path: '/tools/excuse-haiku/', priority: '0.6', changefreq: 'daily' },
   { path: '/cy/', priority: '0.8', changefreq: 'monthly' },
   { path: '/cy/offer/treth-trafodiadau-tir/', priority: '0.8', changefreq: 'monthly' },
-  { path: '/cy/offer/cyfrifiannell-cyflog/', priority: '0.8', changefreq: 'monthly' }
+  { path: '/cy/offer/cyfrifiannell-cyflog/', priority: '0.8', changefreq: 'monthly' },
+  { path: '/tools/si-units-cheatsheet/', priority: '0.7', changefreq: 'monthly' },
+  ...TOOL_GROUPS.map((g) => ({ path: `/${g.slug}/`, priority: '0.8', changefreq: 'monthly' }))
 ];
 
 export const GET: APIRoute = () => {

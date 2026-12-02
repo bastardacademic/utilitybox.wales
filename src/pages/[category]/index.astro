@@ -1,0 +1,107 @@
+---
+// One landing page per tool category: /calculators/, /networking/ and so on.
+import Layout from '../../layouts/Layout.astro';
+import { TOOL_GROUPS, type ToolGroup } from '../../utils/toolCatalog';
+
+export function getStaticPaths() {
+  return TOOL_GROUPS.map((group) => ({ params: { category: group.slug }, props: { group } }));
+}
+
+const { group } = Astro.props as { group: ToolGroup };
+const url = `https://utilitybox.wales/${group.slug}/`;
+const description = group.intro.length <= 160 ? group.intro : group.intro.slice(0, group.intro.lastIndexOf(' ', 157)) + '…';
+const others = TOOL_GROUPS.filter((g) => g.slug !== group.slug);
+
+const schemas = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'CollectionPage',
+    name: group.category,
+    description: group.intro,
+    url,
+    mainEntity: {
+      '@type': 'ItemList',
+      itemListElement: group.tools.map((tool, i) => ({
+        '@type': 'ListItem',
+        position: i + 1,
+        name: tool.name,
+        url: `https://utilitybox.wales${tool.href}`
+      }))
+    }
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://utilitybox.wales/' },
+      { '@type': 'ListItem', position: 2, name: group.category, item: url }
+    ]
+  }
+];
+---
+
+<Layout title={group.title} description={description}>
+  {schemas.map((s) => <script type="application/ld+json" set:html={JSON.stringify(s)} />)}
+  <div class="container category-page">
+    <nav class="breadcrumb" aria-label="Breadcrumb">
+      <a href="/">Home</a>
+      <span aria-hidden="true">/</span>
+      <span class="tag">{group.category}</span>
+    </nav>
+    <h1>{group.category}</h1>
+    <p class="category-intro">{group.intro}</p>
+
+    <div class="tool-cards">
+      {group.tools.map((tool) => (
+        <a href={tool.href} class="tool-card card">
+          <h2>{tool.name}</h2>
+          <p>{tool.description}</p>
+        </a>
+      ))}
+    </div>
+
+    <nav class="other-categories" aria-label="Other categories">
+      <h2>More tools</h2>
+      <ul>
+        {others.map((g) => <li><a href={`/${g.slug}/`}>{g.category}</a></li>)}
+      </ul>
+    </nav>
+  </div>
+</Layout>
+
+<style>
+  .category-page { padding-block: var(--space-6) var(--space-8); }
+  .breadcrumb {
+    display: flex;
+    gap: var(--space-2);
+    align-items: center;
+    font-size: 0.9rem;
+    color: var(--color-text-muted);
+    margin-bottom: var(--space-4);
+  }
+  .breadcrumb a { color: var(--color-text-muted); }
+  .category-intro { color: var(--color-text-muted); font-size: 1.1rem; max-width: 46rem; margin-bottom: var(--space-6); }
+  .tool-cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    gap: var(--space-4);
+  }
+  .tool-card {
+    display: block;
+    padding: var(--space-4);
+    border-left: 3px solid var(--color-primary);
+    color: var(--color-text);
+    transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+  }
+  .tool-card:hover {
+    text-decoration: none;
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-md);
+    border-color: var(--color-primary);
+  }
+  .tool-card h2 { margin-bottom: var(--space-2); font-size: 1.05rem; color: var(--color-text); }
+  .tool-card p { margin-bottom: 0; color: var(--color-text-muted); font-size: 0.9rem; }
+  .other-categories { margin-top: var(--space-8); }
+  .other-categories h2 { font-size: 1.2rem; }
+  .other-categories ul { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-5); }
+</style>
