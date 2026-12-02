@@ -72,6 +72,11 @@ Free online calculators and everyday utility tools, built with [Astro](https://a
 - Regex cheatsheet (searchable reference)
 - Excel cheatsheet (searchable reference)
 - SQL cheatsheet (searchable reference, MySQL/PostgreSQL/SQLite/SQL Server differences noted)
+- Cisco IOS cheatsheet (classic IOS and IOS XE: show commands, interfaces, VLANs, routing, ACLs, SSH)
+- Python cheatsheet (Python 3; entries that need a newer version say so)
+- PowerShell cheatsheet (Windows PowerShell 5.1 and PowerShell 7; Windows-only cmdlets marked)
+- HTML & CSS cheatsheet (structure, forms, accessibility, selectors, flexbox, grid, responsive design)
+- KQL cheatsheet (Log Analytics, Microsoft Sentinel, Defender advanced hunting)
 
 ## Project structure
 
@@ -138,26 +143,25 @@ src/
     hash.ts                                SHA hashing via native Web Crypto
     rsa.ts                                  RSA key pair generation (PEM export) via native Web Crypto
     bcryptTool.ts                            Bcrypt hashing/verification wrapper around bcryptjs
-    cheatsheet.ts                            Shared type for the Git/Bash/Regex/Excel/SQL cheatsheet data
+    cheatsheet.ts                            Shared type for all the cheatsheet data files (*Cheatsheet.ts)
     gitCheatsheet.ts                          Git cheatsheet reference data
     bashCheatsheet.ts                          Bash cheatsheet reference data
     regexCheatsheet.ts                          Regex syntax cheatsheet reference data
     excelCheatsheet.ts                           Excel formula/shortcut cheatsheet reference data
     sqlCheatsheet.ts                             SQL cheatsheet reference data
+    ciscoCheatsheet.ts, pythonCheatsheet.ts, powershellCheatsheet.ts,
+    htmlCssCheatsheet.ts, kqlCheatsheet.ts      Reference data for the newer cheatsheets
     dice.ts                                      Secure random ints, dice rolling (D3-D100, D%, advantage), 52-card deck + shuffle
     urlEncoding.ts                          URL component/full-URI encoding
     timestamp.ts                             Unix timestamp conversion
     htmlEntities.ts                           HTML entity encode/decode
     seo.ts               JSON-LD structured-data helper for tool pages
-    guides.ts            List of the /guides/ answer pages (prices and salaries covered)
-    sdlt.ts              English Stamp Duty Land Tax rates, used only on the LTT comparison guide
+    sdlt.ts              English Stamp Duty Land Tax rates, used by propertyTax.ts (the stamp duty calculator)
     faq.ts                Shared types and cross-links for the standalone FAQ pages
     shareLink.ts          Read/write tool state as URL query params
   pages/
     404.astro          Custom not-found page
     faq/*.astro        Standalone FAQ pages: site-wide, UK money & budgeting, developer & networking
-    guides/*.astro     Answer pages: LTT on common prices, LTT vs stamp duty, take-home pay on common salaries.
-                       Figures are calculated at build time from the same code as the calculators.
     privacy.astro     Privacy policy
     terms.astro        Terms of Use
     sitemap.xml.ts     Hand-rolled sitemap endpoint (no extra dependency)

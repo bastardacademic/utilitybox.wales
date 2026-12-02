@@ -1,0 +1,62 @@
+---
+import ToolLayout from '../../components/ToolLayout.astro';
+import CheatSheet from '../../components/tools/CheatSheet.astro';
+import { toolSchema, faqSchema } from '../../utils/seo';
+import { PYTHON_CHEATSHEET } from '../../utils/pythonCheatsheet';
+
+const description =
+  "Free searchable Python 3 cheatsheet: strings, lists, dictionaries, loops, functions, errors, files, classes, modules and virtual environments.";
+
+const faqs = [
+  {
+    question: "What is the difference between a list and a tuple?",
+    answer:
+      "A list can change after you create it: you can add, remove and replace items. A tuple cannot change. Use a tuple for a fixed group of values, such as a pair of coordinates, and a list for a collection that grows or changes."
+  },
+  {
+    question: "What is the difference between == and is?",
+    answer:
+      "== compares values, so two separate lists with the same items are equal. \"is\" checks whether two names point to the very same object. Use \"is\" only to compare with None, True or False."
+  },
+  {
+    question: "Why should I use a virtual environment?",
+    answer:
+      "A virtual environment keeps each project's packages separate, so installing or upgrading a package for one project cannot break another. Create one with python -m venv .venv and activate it before you install packages."
+  }
+];
+
+const schema = [toolSchema({ name: 'Python Cheatsheet', description, path: '/tools/python-cheatsheet/' }), faqSchema(faqs)];
+---
+
+<ToolLayout
+  title="Python Cheatsheet"
+  description={description}
+  category="Cheatsheets"
+  schema={schema}
+  relatedTools={[
+    { href: '/tools/regex-cheatsheet/', label: 'Regex Cheatsheet' },
+    { href: '/tools/json-formatter/', label: 'JSON Formatter & Validator' },
+    { href: '/tools/bash-cheatsheet/', label: 'Bash Cheatsheet' }
+  ]}
+>
+  <CheatSheet entries={PYTHON_CHEATSHEET} placeholder="e.g. f-string, dict, list comprehension, with open, venv" />
+
+  <Fragment slot="sidebar">
+    <div class="card side-card">
+      <h2>Python 3</h2>
+      <p>Every entry is Python 3. Entries that need a newer version, such as match (3.10), say so.</p>
+    </div>
+  </Fragment>
+
+  <Fragment slot="content">
+    <section class="tool-content">
+      <h2>Frequently asked questions</h2>
+      {faqs.map((faq) => (
+        <div class="faq-item">
+          <h3>{faq.question}</h3>
+          <p>{faq.answer}</p>
+        </div>
+      ))}
+    </section>
+  </Fragment>
+</ToolLayout>

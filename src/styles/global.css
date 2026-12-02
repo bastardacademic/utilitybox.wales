@@ -343,7 +343,6 @@ tbody th {
     justify-content: center;
   }
   .related-tools-list a,
-  .guide-related a,
   .footer-links a {
     display: inline-flex;
     align-items: center;

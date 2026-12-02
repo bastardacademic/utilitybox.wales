@@ -1,0 +1,71 @@
+/** Reference data for the HTML and CSS cheatsheet. Features supported by current major browsers. */
+import type { CheatSheetEntry } from './cheatsheet';
+
+export const HTML_CSS_CHEATSHEET: CheatSheetEntry[] = [
+  { term: 'Page skeleton', category: 'HTML structure', description: 'The minimum for a modern page: the doctype, a language, the character set and the viewport for phones.', example: '<!doctype html>\n<html lang="en-GB">\n<head>\n  <meta charset="utf-8">\n  <meta name="viewport" content="width=device-width, initial-scale=1">\n  <title>Page title</title>\n  <link rel="stylesheet" href="styles.css">\n</head>\n<body>\n</body>\n</html>' },
+  { term: 'Semantic layout elements', category: 'HTML structure', description: 'header, nav, main, article, section, aside and footer describe what each part of the page is. Screen readers and search engines use them. Use one main per page.', example: '<header>…</header>\n<nav>…</nav>\n<main>\n  <article>…</article>\n</main>\n<footer>…</footer>' },
+  { term: 'Headings h1–h6', category: 'HTML structure', description: 'Use one h1 for the page title, then h2, h3 and so on in order, without skipping levels. Choose the level by structure, not by size.', example: '<h1>Guide</h1>\n<h2>Getting started</h2>\n<h3>Installing</h3>' },
+  { term: 'meta description', category: 'HTML structure', description: 'A short summary of the page, often shown in search results.', example: '<meta name="description" content="What this page is about, in one or two sentences.">' },
+  { term: 'script', category: 'HTML structure', description: 'Load JavaScript. defer runs it after the page has been read, without blocking it; type="module" is deferred by default.', example: '<script src="app.js" defer></script>' },
+
+  { term: 'a (links)', category: 'Text and media', description: 'Link to another page. Add rel="noopener noreferrer" to links that open in a new tab.', example: '<a href="/about/">About us</a>\n<a href="https://example.com" target="_blank" rel="noopener noreferrer">Example</a>' },
+  { term: 'Lists', category: 'Text and media', description: 'ul for bullet lists, ol for numbered lists, li for each item.', example: '<ul>\n  <li>First</li>\n  <li>Second</li>\n</ul>' },
+  { term: 'strong / em', category: 'Text and media', description: 'strong marks importance and em marks stress. They are bold and italic by default, but describe meaning rather than looks.', example: '<p><strong>Warning:</strong> this cannot be <em>undone</em>.</p>' },
+  { term: 'img and alt', category: 'Text and media', description: 'Every image needs alt text that says what it shows. Use alt="" for images that are only decoration. Set width and height to stop the page jumping as it loads.', example: '<img src="chart.png" alt="Sales rose 20% in 2026" width="800" height="400" loading="lazy">' },
+  { term: 'figure / figcaption', category: 'Text and media', description: 'Group an image, chart or code sample with its caption.', example: '<figure>\n  <img src="map.png" alt="Map of Wales">\n  <figcaption>Wales by county</figcaption>\n</figure>' },
+  { term: 'picture', category: 'Text and media', description: 'Offer modern image formats, with a fallback for browsers that cannot use them.', example: '<picture>\n  <source srcset="photo.avif" type="image/avif">\n  <img src="photo.jpg" alt="…">\n</picture>' },
+  { term: 'video / audio', category: 'Text and media', description: 'Play media in the page. Add controls so people can pause it, and captions for speech.', example: '<video src="intro.mp4" controls width="640">\n  <track kind="captions" src="intro.vtt" srclang="en" label="English">\n</video>' },
+  { term: 'code / pre', category: 'Text and media', description: 'code marks a piece of code; pre keeps spaces and line breaks.', example: '<pre><code>npm run build</code></pre>' },
+
+  { term: 'form, label and input', category: 'Forms', description: 'Every input needs a label. The label\'s for matches the input\'s id, so clicking the label focuses the input.', example: '<form action="/search" method="get">\n  <label for="q">Search</label>\n  <input id="q" name="q" type="search" required>\n  <button type="submit">Go</button>\n</form>' },
+  { term: 'Input types', category: 'Forms', description: 'The right type gives the right phone keyboard and basic checking: email, tel, url, number, date, password, checkbox, radio, range, file and more.', example: '<input type="email" name="email" autocomplete="email">' },
+  { term: 'select / textarea', category: 'Forms', description: 'A drop-down list, and a multi-line text box.', example: '<select name="size">\n  <option value="s">Small</option>\n  <option value="m" selected>Medium</option>\n</select>\n<textarea name="message" rows="4"></textarea>' },
+  { term: 'button type', category: 'Forms', description: 'A button inside a form submits it by default. Use type="button" for buttons that only run JavaScript.', example: '<button type="button">Show more</button>' },
+  { term: 'fieldset / legend', category: 'Forms', description: 'Group related inputs, such as a set of radio buttons, under one caption.', example: '<fieldset>\n  <legend>Delivery</legend>\n  <label><input type="radio" name="d" value="std"> Standard</label>\n  <label><input type="radio" name="d" value="exp"> Express</label>\n</fieldset>' },
+  { term: 'Validation attributes', category: 'Forms', description: 'required, min, max, minlength, maxlength and pattern let the browser check input before submitting. Always check again on the server.', example: '<input name="age" type="number" min="18" max="120" required>' },
+
+  { term: 'table', category: 'Tables', description: 'Use tables for tabular data, not for layout. th marks header cells; scope says whether a header is for a column or a row.', example: '<table>\n  <caption>Prices</caption>\n  <thead><tr><th scope="col">Item</th><th scope="col">Price</th></tr></thead>\n  <tbody><tr><th scope="row">Tea</th><td>£2.50</td></tr></tbody>\n</table>' },
+
+  { term: 'aria-label', category: 'Accessibility', description: 'Give a name to a control that has no visible text, such as an icon button. Prefer visible text where you can.', example: '<button type="button" aria-label="Close">×</button>' },
+  { term: 'Use real buttons and links', category: 'Accessibility', description: 'A div with a click handler cannot be reached by keyboard or understood by screen readers. Use button for actions and a for navigation.' },
+  { term: 'Skip link', category: 'Accessibility', description: 'A link at the top of the page that jumps to the main content, so keyboard users can skip the navigation.', example: '<a class="skip-link" href="#main">Skip to content</a>\n…\n<main id="main">' },
+
+  { term: 'Selectors', category: 'CSS selectors', description: 'Element, .class, #id, and [attribute]. Combine them, and separate several selectors with commas.', example: 'p { }\n.card { }\n#header { }\ninput[type="email"] { }\nh1, h2 { }' },
+  { term: 'Combinators', category: 'CSS selectors', description: 'A space matches any descendant; > only direct children; + the next sibling; ~ any later sibling.', example: '.menu a { }\n.menu > li { }\nh2 + p { }' },
+  { term: 'Pseudo-classes', category: 'CSS selectors', description: 'Match an element in a state or position: :hover, :focus-visible, :checked, :disabled, :first-child, :nth-child() and :not().', example: 'a:hover { text-decoration: underline; }\nbutton:focus-visible { outline: 2px solid; }\nli:nth-child(odd) { background: #f4f4f4; }' },
+  { term: ':has()', category: 'CSS selectors', description: 'Select an element by what it contains, for example a card that holds an image. Supported in current major browsers.', example: '.card:has(img) { padding-top: 0; }' },
+  { term: 'Pseudo-elements', category: 'CSS selectors', description: '::before and ::after add generated content; ::placeholder styles input placeholders.', example: '.required::after { content: " *"; color: red; }' },
+  { term: 'Specificity', category: 'CSS selectors', description: 'When rules clash, the more specific selector wins: ids beat classes, and classes beat elements. With equal specificity, the later rule wins. Avoid !important.' },
+
+  { term: 'box-sizing: border-box', category: 'Box model', description: 'Make width and height include padding and border, which is easier to reason about. Many sites set it on everything.', example: '*, *::before, *::after { box-sizing: border-box; }' },
+  { term: 'margin / padding', category: 'Box model', description: 'Padding is space inside the border; margin is space outside it. One to four values: top, right, bottom, left (clockwise).', example: '.card { padding: 1rem 1.5rem; margin: 0 auto; }' },
+  { term: 'border / border-radius', category: 'Box model', description: 'Draw a border and round the corners.', example: '.card { border: 1px solid #ddd; border-radius: 8px; }' },
+  { term: 'max-width and centring', category: 'Box model', description: 'Limit the width of a block and centre it with auto side margins.', example: '.container { max-width: 70rem; margin-inline: auto; padding-inline: 1rem; }' },
+
+  { term: 'display: flex', category: 'Layout', description: 'Lay items out in a row or column. justify-content aligns along the main direction; align-items across it; gap spaces the items.', example: '.toolbar {\n  display: flex;\n  justify-content: space-between;\n  align-items: center;\n  gap: 1rem;\n}' },
+  { term: 'flex-wrap and flex', category: 'Layout', description: 'flex-wrap lets items move to a new line. flex: 1 lets an item grow to fill the space left.', example: '.row { display: flex; flex-wrap: wrap; }\n.row .main { flex: 1; }' },
+  { term: 'display: grid', category: 'Layout', description: 'Two-dimensional layout. This pattern makes as many columns as fit, each at least 15rem wide, with no media queries.', example: '.cards {\n  display: grid;\n  grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));\n  gap: 1rem;\n}' },
+  { term: 'grid-template-areas', category: 'Layout', description: 'Name areas of a grid and place elements in them.', example: '.page {\n  display: grid;\n  grid-template-areas: "header header" "nav main";\n  grid-template-columns: 12rem 1fr;\n}\nheader { grid-area: header; }' },
+  { term: 'position', category: 'Layout', description: 'relative offsets an element from where it would be; absolute places it inside the nearest positioned ancestor; fixed keeps it on screen; sticky sticks once you scroll to it.', example: '.site-header { position: sticky; top: 0; }\n.badge { position: absolute; top: 0.5rem; right: 0.5rem; }' },
+  { term: 'z-index', category: 'Layout', description: 'Choose which overlapping element is on top. It only works on positioned, flex or grid items.', example: '.modal { position: fixed; z-index: 100; }' },
+
+  { term: 'Units', category: 'Values and units', description: 'rem is relative to the root font size and em to the current element\'s font size; % is relative to the parent; vw and vh are percentages of the window.', example: 'h1 { font-size: 2rem; }\n.hero { min-height: 60vh; }' },
+  { term: 'clamp()', category: 'Values and units', description: 'A value that grows with the window between a minimum and a maximum. Good for headings.', example: 'h1 { font-size: clamp(1.75rem, 1.2rem + 2vw, 3rem); }' },
+  { term: 'Custom properties', category: 'Values and units', description: 'CSS variables. Set them once and reuse them with var(), with an optional fallback.', example: ':root { --brand: #a83e2a; }\na { color: var(--brand, red); }' },
+  { term: 'calc()', category: 'Values and units', description: 'Mix units in one value.', example: '.sidebar { width: calc(100% - 2rem); }' },
+  { term: 'Colours', category: 'Values and units', description: 'Hex, rgb() and hsl() all work. Check that text and background colours have enough contrast (4.5:1 for normal text).', example: 'color: #24211d;\nbackground: rgb(244 239 230);\nborder-color: hsl(10 60% 41%);' },
+
+  { term: 'font-family and fallbacks', category: 'Text', description: 'List fonts in order of preference, ending with a generic family.', example: 'body { font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }' },
+  { term: 'line-height / text-align', category: 'Text', description: 'Line height without a unit scales with the font size. About 1.5 suits body text.', example: 'body { line-height: 1.5; }\n.centred { text-align: center; }' },
+  { term: 'text-overflow: ellipsis', category: 'Text', description: 'Cut long single-line text with "…".', example: '.name {\n  white-space: nowrap;\n  overflow: hidden;\n  text-overflow: ellipsis;\n}' },
+  { term: 'overflow-wrap', category: 'Text', description: 'Let very long words or URLs break so they do not overflow a narrow screen.', example: 'body { overflow-wrap: break-word; }' },
+
+  { term: '@media', category: 'Responsive design', description: 'Apply styles only when a condition is true, such as the window width.', example: '@media (max-width: 40rem) {\n  .sidebar { display: none; }\n}' },
+  { term: 'prefers-color-scheme', category: 'Responsive design', description: 'Match the visitor\'s light or dark mode setting.', example: '@media (prefers-color-scheme: dark) {\n  :root { --bg: #171614; --text: #ece6da; }\n}' },
+  { term: 'prefers-reduced-motion', category: 'Responsive design', description: 'Respect visitors who ask their system for less movement.', example: '@media (prefers-reduced-motion: reduce) {\n  * { animation: none; transition: none; }\n}' },
+  { term: 'Responsive images', category: 'Responsive design', description: 'Stop images overflowing their container.', example: 'img { max-width: 100%; height: auto; }' },
+
+  { term: 'transition', category: 'Effects', description: 'Animate a change between two states, such as on hover.', example: 'button { transition: background-color 0.2s ease; }\nbutton:hover { background-color: #8a3221; }' },
+  { term: '@keyframes and animation', category: 'Effects', description: 'Define a multi-step animation and apply it.', example: '@keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }\n.notice { animation: fade-in 0.4s ease-out; }' },
+  { term: 'box-shadow', category: 'Effects', description: 'Add a shadow: x offset, y offset, blur, spread and colour.', example: '.card { box-shadow: 0 2px 8px rgb(0 0 0 / 0.1); }' }
+];

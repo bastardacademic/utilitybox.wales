@@ -1,6 +1,6 @@
 /**
  * Stamp Duty Land Tax (SDLT) for residential property in England and Northern Ireland.
- * Used by the LTT comparison guide and by propertyTax.ts (the UK stamp duty calculator).
+ * Used by propertyTax.ts (the UK stamp duty calculator).
  *
  * Source: https://www.gov.uk/stamp-duty-land-tax/residential-property-rates
  * (read on 30 November 2026 and again on 2 December 2026). The GOV.UK higher-rates guidance says the
