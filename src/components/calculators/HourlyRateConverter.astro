@@ -1,0 +1,113 @@
+---
+import TaxOptions from './TaxOptions.astro';
+---
+
+<div class="pay-tool">
+  <div class="pay-grid">
+    <div class="field">
+      <label class="label" for="hr-amount">Pay (£)</label>
+      <input id="hr-amount" class="input" type="number" min="0" step="any" value="15" />
+    </div>
+    <div class="field">
+      <label class="label" for="hr-period">Per</label>
+      <select id="hr-period" class="input">
+        <option value="hour" selected>Hour</option>
+        <option value="day">Day</option>
+        <option value="week">Week</option>
+        <option value="month">Month</option>
+        <option value="year">Year</option>
+      </select>
+    </div>
+    <div class="field">
+      <label class="label" for="hr-hours">Hours per week</label>
+      <input id="hr-hours" class="input" type="number" min="0.5" max="168" step="0.5" value="37.5" />
+    </div>
+    <div class="field">
+      <label class="label" for="hr-days">Days per week</label>
+      <input id="hr-days" class="input" type="number" min="0.5" max="7" step="0.5" value="5" />
+    </div>
+    <div class="field">
+      <label class="label" for="hr-weeks">Paid weeks per year</label>
+      <input id="hr-weeks" class="input" type="number" min="1" max="53" step="1" value="52" />
+    </div>
+  </div>
+
+  <TaxOptions prefix="hr" />
+
+  <div class="field">
+    <div class="result-row">
+      <span class="label">Result</span>
+      <div class="result-actions">
+        <button type="button" class="copy-btn" id="hr-share">🔗 Share</button>
+        <button type="button" class="copy-btn" id="hr-copy">Copy summary</button>
+      </div>
+    </div>
+    <p class="result-box error" id="hr-error" hidden></p>
+    <div class="pay-table-wrap">
+      <table id="hr-table">
+        <thead><tr><th scope="col">Per</th><th scope="col">Before tax</th><th scope="col">Take-home</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <p class="pay-note">Take-home pay is after income tax, National Insurance and any student loan for 2026/27, with no pension. A month is a twelfth of a year.</p>
+  </div>
+</div>
+
+<script>
+  import { convertPay, type PayPeriod } from '../../utils/pay';
+  import { calculateUKSalary } from '../../utils/calculators';
+  import { gbp, readTaxOptions, taxOptionInputs, copyWithFeedback, restoreInputs } from '../../utils/payForm';
+  import { copyShareLink } from '../../utils/shareLink';
+
+  const ids = { amount: 'hr-amount', per: 'hr-period', hours: 'hr-hours', days: 'hr-days', weeks: 'hr-weeks', region: 'hr-region', loan: 'hr-loan' };
+  const el = (id: string) => document.getElementById(id) as HTMLInputElement;
+  const num = (id: string) => parseFloat(el(id).value);
+  const tbody = document.querySelector('#hr-table tbody') as HTMLElement;
+  const errorBox = document.getElementById('hr-error') as HTMLElement;
+  const LABELS: Record<PayPeriod, string> = { hour: 'Hour', day: 'Day', week: 'Week', month: 'Month', year: 'Year' };
+  let summary = '';
+
+  function update() {
+    try {
+      const pattern = { hoursPerWeek: num('hr-hours'), daysPerWeek: num('hr-days'), weeksPerYear: num('hr-weeks') };
+      const gross = convertPay(num('hr-amount'), el('hr-period').value as PayPeriod, pattern);
+      const net = convertPay(calculateUKSalary({ ...readTaxOptions('hr'), grossAnnual: gross.year }).netAnnual, 'year', pattern);
+      const periods = Object.keys(LABELS) as PayPeriod[];
+      tbody.replaceChildren(...periods.map((p) => {
+        const tr = document.createElement('tr');
+        for (const text of [LABELS[p], gbp.format(gross[p]), gbp.format(net[p])]) { const td = document.createElement('td'); td.textContent = text; tr.append(td); }
+        return tr;
+      }));
+      summary = [
+        `Pay at ${pattern.hoursPerWeek} hours, ${pattern.daysPerWeek} days a week, ${pattern.weeksPerYear} weeks a year`,
+        ...periods.map((p) => `Per ${p}: ${gbp.format(gross[p])} before tax, ${gbp.format(net[p])} take-home`)
+      ].join('\n');
+      errorBox.hidden = true;
+    } catch (e) {
+      errorBox.textContent = (e as Error).message;
+      errorBox.hidden = false;
+      tbody.replaceChildren();
+      summary = '';
+    }
+  }
+
+  restoreInputs(ids);
+  [...Object.values(ids).map((id) => document.getElementById(id)!), ...taxOptionInputs('hr')].forEach((input) => {
+    input.addEventListener('input', update);
+    input.addEventListener('change', update);
+  });
+  const copyBtn = document.getElementById('hr-copy') as HTMLButtonElement;
+  copyBtn.addEventListener('click', () => copyWithFeedback(copyBtn, summary));
+  const shareBtn = document.getElementById('hr-share') as HTMLButtonElement;
+  shareBtn.addEventListener('click', () => copyShareLink(Object.fromEntries(Object.entries(ids).map(([k, id]) => [k, el(id).value])), shareBtn));
+  update();
+</script>
+
+<style>
+  .pay-tool { display: flex; flex-direction: column; gap: var(--space-4); }
+  .pay-tool .field { margin-bottom: 0; }
+  .pay-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: var(--space-4); }
+  .pay-table-wrap { overflow-x: auto; }
+  #hr-table :global(td:nth-child(n + 2)), #hr-table th:nth-child(n + 2) { text-align: right; white-space: nowrap; }
+  .pay-note { font-size: 0.85rem; color: var(--color-text-muted); margin: var(--space-2) 0 0; }
+</style>

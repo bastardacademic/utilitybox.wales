@@ -1,0 +1,44 @@
+---
+// Tax region and student loan inputs shared by the pay calculators. Same options and labels as
+// the UK salary calculator. The ids are prefixed so several tools could share a page.
+import { SALARY_UI } from '../../i18n/strings';
+
+interface Props {
+  prefix: string;
+  /** Show the pension contribution field too. */
+  pension?: boolean;
+}
+
+const { prefix, pension = false } = Astro.props;
+const t = SALARY_UI.en;
+---
+
+<div class="tax-options">
+  <div class="field">
+    <label class="label" for={`${prefix}-region`}>{t.region}</label>
+    <select id={`${prefix}-region`} class="input">
+      {Object.entries(t.regionOptions).map(([value, label]) => <option value={value}>{label}</option>)}
+    </select>
+  </div>
+  <div class="field">
+    <label class="label" for={`${prefix}-loan`}>{t.loan}</label>
+    <select id={`${prefix}-loan`} class="input">
+      {Object.entries(t.loanOptions).map(([value, label]) => <option value={value}>{label}</option>)}
+    </select>
+  </div>
+  {pension && (
+    <div class="field">
+      <label class="label" for={`${prefix}-pension`}>{t.pension}</label>
+      <input id={`${prefix}-pension`} class="input" type="number" min="0" max="100" step="0.5" value="0" />
+    </div>
+  )}
+</div>
+
+<style>
+  .tax-options {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: var(--space-4);
+  }
+  .tax-options .field { margin-bottom: 0; }
+</style>

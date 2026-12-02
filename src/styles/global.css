@@ -291,6 +291,14 @@ th {
   text-transform: uppercase;
   letter-spacing: 0.03em;
 }
+/* Row headings inside a table body read as normal text, not as small column headings. */
+tbody th {
+  color: var(--color-text);
+  font-size: inherit;
+  font-weight: 600;
+  text-transform: none;
+  letter-spacing: normal;
+}
 
 ::selection {
   background: var(--color-primary);

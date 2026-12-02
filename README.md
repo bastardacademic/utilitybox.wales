@@ -9,6 +9,7 @@ Free online calculators and everyday utility tools, built with [Astro](https://a
 - Currency converter (live rates via the Frankfurter/ECB API)
 - Unit converter (length, weight, temperature, volume, area, speed, data, time)
 - UK salary calculator (income tax, National Insurance, student loan, pension — 2026/27 bands)
+- Hourly rate to salary converter, pro rata salary calculator and pay rise calculator (all use the UK salary calculation for take-home pay)
 - Percentage calculator (X% of Y, what % is X of Y, percentage change)
 - VAT calculator (add/remove UK VAT at any rate)
 - Tip calculator (tip amount, total, per-person split)
@@ -77,7 +78,8 @@ Free online calculators and everyday utility tools, built with [Astro](https://a
 src/
   components/
     calculators/    Scientific, Currency, Measurements, UKSalary, NetworkCalc, Ipv6Calculator, BandwidthCalculator,
-                       PercentageCalculator, VatCalculator, TipCalculator, LoanCalculator, BudgetCalculator, LttCalculator, PropertyTaxCalculator
+                       PercentageCalculator, VatCalculator, TipCalculator, LoanCalculator, BudgetCalculator, LttCalculator, PropertyTaxCalculator,
+                       HourlyRateConverter, ProRataCalculator, PayRiseCalculator, TaxOptions (shared inputs)
     tools/           WordUnscrambler, WordBuilder, RandomString, UuidGenerator, LoremIpsum,
                        JsonFormatter, RegexTester, DiffViewer, Base64Tool, JwtDecoder, CronParser,
                        HttpStatusReference, PortReference, MacFormatter, IpConverter, DnsLookup, DnsRecordReference, StatusChecker, DiceRoller, CardRandomiser,
@@ -118,6 +120,8 @@ src/
     cron.ts                    Cron parsing, next-run calc, plain-language summary
     finance.ts                  Percentage, VAT, tip, and loan repayment math
     budget.ts                    Monthly budget maths + 50/30/20 comparison
+    pay.ts                       Pay period conversion, pro rata and pay rise maths (take-home via calculateUKSalary)
+    payForm.ts                   Browser helpers shared by the three pay calculators
     ltt.ts                        Welsh Land Transaction Tax rate tables and calculation (update when gov.wales changes the rates)
     propertyTax.ts                Residential property tax in all three UK systems (uses ltt.ts and sdlt.ts; LBTT rates here)
     httpStatus.ts                 HTTP status code reference data
