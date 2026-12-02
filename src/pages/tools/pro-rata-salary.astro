@@ -1,0 +1,66 @@
+---
+import ToolLayout from '../../components/ToolLayout.astro';
+import ProRataCalculator from '../../components/calculators/ProRataCalculator.astro';
+import { toolSchema, faqSchema } from '../../utils/seo';
+import { proRata } from '../../utils/pay';
+import { calculateUKSalary } from '../../utils/calculators';
+
+const description =
+  'Work out a pro rata salary for part-time hours, and see your take-home pay compared with the full-time job, for the 2026/27 tax year.';
+
+const gbp = (n: number) => n.toLocaleString('en-GB', { style: 'currency', currency: 'GBP' });
+const ex = proRata(30000, 37.5, 22.5);
+const ftNet = calculateUKSalary({ grossAnnual: 30000 }).netAnnual;
+const ptNet = calculateUKSalary({ grossAnnual: ex.salary }).netAnnual;
+const netShare = Math.round((ptNet / ftNet) * 100);
+
+const faqs = [
+  {
+    question: 'How is a pro rata salary calculated?',
+    answer: `Divide your hours by the full-time hours, and multiply the full-time salary by the result. For example, 22.5 hours of a 37.5-hour week is 60%, so a £30,000 full-time salary becomes ${gbp(ex.salary)}.`
+  },
+  {
+    question: 'Why is my take-home pay more than the pro rata share?',
+    answer: `The tax-free personal allowance (£12,570 for 2026/27) and the National Insurance threshold are yearly amounts. They are not reduced for part-time work, so a bigger share of a smaller salary is free of tax. In the example above, the part-time salary is 60% of the full-time one, but the take-home pay is ${gbp(ptNet)}, which is ${netShare}% of the full-time take-home pay of ${gbp(ftNet)}.`
+  },
+  {
+    question: 'What if I work more than full-time hours?',
+    answer: 'Enter your hours as they are. The calculator gives a share above 100%, and a salary above the full-time figure.'
+  }
+];
+
+const schema = [toolSchema({ name: 'Pro Rata Salary Calculator', description, path: '/tools/pro-rata-salary/' }), faqSchema(faqs)];
+---
+
+<ToolLayout
+  title="Pro Rata Salary Calculator"
+  description={description}
+  category="Calculators"
+  schema={schema}
+  relatedTools={[
+    { href: '/tools/hourly-rate/', label: 'Hourly Rate to Salary Converter' },
+    { href: '/tools/uk-salary/', label: 'UK Salary Calculator' },
+    { href: '/tools/pay-rise/', label: 'Pay Rise Calculator' }
+  ]}
+>
+  <ProRataCalculator />
+
+  <Fragment slot="sidebar">
+    <div class="card side-card">
+      <h3>Part-time pay</h3>
+      <p>Enter the full-time salary from the job advert and the hours you will work.</p>
+    </div>
+  </Fragment>
+
+  <Fragment slot="content">
+    <section class="tool-content">
+      <h2>Frequently asked questions</h2>
+      {faqs.map((faq) => (
+        <div class="faq-item">
+          <h3>{faq.question}</h3>
+          <p>{faq.answer}</p>
+        </div>
+      ))}
+    </section>
+  </Fragment>
+</ToolLayout>

@@ -1,0 +1,140 @@
+---
+import { WELSH_WORDS_UI, type Lang } from '../../i18n/strings';
+
+interface Props {
+  lang?: Lang;
+}
+
+const { lang = 'en' } = Astro.props;
+const t = WELSH_WORDS_UI[lang];
+const ACCENTS = ['â', 'ê', 'î', 'ô', 'û', 'ŵ', 'ŷ', 'ä', 'ë', 'ï', 'ö', 'ü', 'á', 'é', 'à', 'è'];
+---
+
+<div class="cyw-tool">
+  <div class="field">
+    <label class="label" for="cyw-letters">{t.letters}</label>
+    <input id="cyw-letters" class="input" type="text" autocomplete="off" spellcheck="false" maxlength="24" placeholder={t.placeholder} lang="cy" />
+  </div>
+
+  <div class="cyw-accents" role="group" aria-label={t.accents}>
+    {ACCENTS.map((a) => <button type="button" class="btn btn-secondary cyw-accent" data-char={a} lang="cy">{a}</button>)}
+  </div>
+
+  <label class="checkbox-field"><input type="checkbox" id="cyw-tiles" checked /> {t.welshTiles}</label>
+  <p class="cyw-hint">{t.tilesHint}</p>
+  <label class="checkbox-field"><input type="checkbox" id="cyw-all" /> {t.useAll}</label>
+
+  <button type="button" id="cyw-find" class="btn">{t.find}</button>
+
+  <p id="cyw-status" class="cyw-status" aria-live="polite"></p>
+  <div id="cyw-results" lang="cy"></div>
+
+  <p class="cyw-credit">
+    <a href="https://github.com/techiaith/lecsicon-cymraeg-bangor" rel="noopener noreferrer" target="_blank">{t.credit}</a>
+    {t.unfiltered}
+  </p>
+</div>
+
+<script>
+  import { unscrambleWelsh } from '../../utils/welshWords';
+  import { WELSH_WORDS_UI, langOfDocument } from '../../i18n/strings';
+
+  const t = WELSH_WORDS_UI[langOfDocument()];
+  const input = document.getElementById('cyw-letters') as HTMLInputElement;
+  const tilesBox = document.getElementById('cyw-tiles') as HTMLInputElement;
+  const allBox = document.getElementById('cyw-all') as HTMLInputElement;
+  const findBtn = document.getElementById('cyw-find') as HTMLButtonElement;
+  const status = document.getElementById('cyw-status') as HTMLElement;
+  const results = document.getElementById('cyw-results') as HTMLElement;
+  const MAX_PER_GROUP = 200;
+
+  let words: Promise<string[]> | null = null;
+  const loadWords = () =>
+    (words ??= fetch('/data/welsh-words.json').then((r) => {
+      if (!r.ok) throw new Error(String(r.status));
+      return r.json();
+    }).catch((e) => { words = null; throw e; }));
+
+  async function find() {
+    const letters = input.value.trim();
+    results.replaceChildren();
+    if (!letters) { status.textContent = t.empty; return; }
+    status.textContent = t.searching;
+    findBtn.disabled = true;
+    try {
+      const matches = unscrambleWelsh(letters, await loadWords(), { welshTiles: tilesBox.checked, useAll: allBox.checked });
+      if (matches.length === 0) { status.textContent = t.none; return; }
+      status.textContent = t.found(matches.length);
+      const groups = new Map<number, string[]>();
+      for (const m of matches) groups.set(m.tiles, [...(groups.get(m.tiles) ?? []), m.word]);
+      results.replaceChildren(...[...groups].map(([n, list]) => {
+        const section = document.createElement('div');
+        section.className = 'cyw-group';
+        const h = document.createElement('h3');
+        h.textContent = t.group(n);
+        const row = document.createElement('div');
+        row.className = 'cyw-chips';
+        for (const w of list.slice(0, MAX_PER_GROUP)) {
+          const chip = document.createElement('span');
+          chip.className = 'word-chip';
+          chip.textContent = w;
+          row.append(chip);
+        }
+        if (list.length > MAX_PER_GROUP) {
+          const more = document.createElement('span');
+          more.className = 'cyw-more';
+          more.textContent = t.more(list.length - MAX_PER_GROUP);
+          row.append(more);
+        }
+        section.append(h, row);
+        return section;
+      }));
+      const url = new URL(location.href);
+      url.searchParams.set('letters', letters);
+      history.replaceState(null, '', url);
+    } catch {
+      status.textContent = t.loadError;
+    } finally {
+      findBtn.disabled = false;
+    }
+  }
+
+  document.querySelectorAll<HTMLButtonElement>('.cyw-accent').forEach((btn) =>
+    btn.addEventListener('click', () => {
+      const start = input.selectionStart ?? input.value.length;
+      const end = input.selectionEnd ?? input.value.length;
+      input.setRangeText(btn.dataset.char ?? '', start, end, 'end');
+      input.focus();
+    })
+  );
+  findBtn.addEventListener('click', find);
+  input.addEventListener('keydown', (e) => { if (e.key === 'Enter') find(); });
+  [tilesBox, allBox].forEach((box) => box.addEventListener('change', () => { if (input.value.trim()) find(); }));
+
+  const shared = new URLSearchParams(location.search).get('letters');
+  if (shared) { input.value = shared.slice(0, 24); find(); }
+</script>
+
+<style>
+  .cyw-tool { display: flex; flex-direction: column; gap: var(--space-3); }
+  .cyw-tool .field { margin-bottom: 0; }
+  .cyw-accents { display: flex; flex-wrap: wrap; gap: var(--space-1); }
+  .cyw-accent { min-width: 2.4rem; padding: var(--space-1) var(--space-2); font-size: 1rem; }
+  .cyw-hint { margin: calc(-1 * var(--space-2)) 0 0 1.6rem; font-size: 0.85rem; color: var(--color-text-muted); }
+  .checkbox-field { display: flex; gap: var(--space-2); align-items: flex-start; cursor: pointer; }
+  .checkbox-field input { margin-top: 0.3em; }
+  .cyw-tool > .btn:not(.cyw-accent) { align-self: flex-start; }
+  .cyw-status { margin: 0; color: var(--color-text-muted); }
+  .cyw-group h3 { font-size: 1rem; margin: var(--space-3) 0 var(--space-2); }
+  .cyw-chips { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+  .cyw-chips :global(.word-chip) {
+    background: var(--color-surface-alt);
+    border: 1px solid var(--color-border);
+    border-radius: 999px;
+    padding: 2px 10px;
+    font-size: 0.95rem;
+  }
+  .cyw-chips :global(.cyw-more) { color: var(--color-text-muted); font-size: 0.9rem; align-self: center; }
+  .cyw-credit { font-size: 0.8rem; color: var(--color-text-muted); margin: var(--space-3) 0 0; }
+  .cyw-credit a { color: inherit; text-decoration: underline; }
+</style>

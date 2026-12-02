@@ -1,0 +1,108 @@
+---
+import TaxOptions from './TaxOptions.astro';
+---
+
+<div class="pay-tool">
+  <div class="pay-grid">
+    <div class="field">
+      <label class="label" for="pr-salary">Full-time salary (£ a year)</label>
+      <input id="pr-salary" class="input" type="number" min="0" step="any" value="30000" />
+    </div>
+    <div class="field">
+      <label class="label" for="pr-ft-hours">Full-time hours a week</label>
+      <input id="pr-ft-hours" class="input" type="number" min="0.5" step="0.5" value="37.5" />
+    </div>
+    <div class="field">
+      <label class="label" for="pr-hours">Your hours a week</label>
+      <input id="pr-hours" class="input" type="number" min="0" step="0.5" value="22.5" />
+    </div>
+  </div>
+
+  <TaxOptions prefix="pr" />
+
+  <div class="field">
+    <div class="result-row">
+      <span class="label">Result</span>
+      <div class="result-actions">
+        <button type="button" class="copy-btn" id="pr-share">🔗 Share</button>
+        <button type="button" class="copy-btn" id="pr-copy">Copy summary</button>
+      </div>
+    </div>
+    <div class="result-box" id="pr-result" aria-live="polite"></div>
+    <div class="pay-table-wrap">
+      <table id="pr-table">
+        <thead><tr><th scope="col"></th><th scope="col">Full time</th><th scope="col">Your hours</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <p class="pay-note">Take-home pay is after income tax, National Insurance and any student loan for 2026/27, with no pension.</p>
+  </div>
+</div>
+
+<script>
+  import { proRata } from '../../utils/pay';
+  import { calculateUKSalary } from '../../utils/calculators';
+  import { gbp, readTaxOptions, taxOptionInputs, copyWithFeedback, restoreInputs } from '../../utils/payForm';
+  import { copyShareLink } from '../../utils/shareLink';
+
+  const ids = { salary: 'pr-salary', ft: 'pr-ft-hours', hours: 'pr-hours', region: 'pr-region', loan: 'pr-loan' };
+  const el = (id: string) => document.getElementById(id) as HTMLInputElement;
+  const num = (id: string) => parseFloat(el(id).value);
+  const result = document.getElementById('pr-result') as HTMLElement;
+  const tbody = document.querySelector('#pr-table tbody') as HTMLElement;
+  let summary = '';
+
+  function update() {
+    try {
+      const fullTime = num('pr-salary');
+      const r = proRata(fullTime, num('pr-ft-hours'), num('pr-hours'));
+      const opts = readTaxOptions('pr');
+      const ft = calculateUKSalary({ ...opts, grossAnnual: fullTime });
+      const you = calculateUKSalary({ ...opts, grossAnnual: r.salary });
+      const pct = (r.fraction * 100).toFixed(1).replace(/\.0$/, '');
+      result.classList.remove('error');
+      result.innerHTML = `Pro rata salary: <strong>${gbp.format(r.salary)}</strong> a year<br>That is ${pct}% of the full-time salary.`;
+      const rows: [string, number, number][] = [
+        ['Salary a year', ft.grossAnnual, you.grossAnnual],
+        ['Take-home a year', ft.netAnnual, you.netAnnual],
+        ['Take-home a month', ft.netMonthly, you.netMonthly]
+      ];
+      tbody.replaceChildren(...rows.map(([label, a, b]) => {
+        const tr = document.createElement('tr');
+        const th = document.createElement('th'); th.scope = 'row'; th.textContent = label; tr.append(th);
+        for (const v of [a, b]) { const td = document.createElement('td'); td.textContent = gbp.format(v); tr.append(td); }
+        return tr;
+      }));
+      summary = [
+        `Pro rata salary: ${gbp.format(r.salary)} a year (${pct}% of ${gbp.format(fullTime)})`,
+        `Take-home: ${gbp.format(you.netAnnual)} a year, ${gbp.format(you.netMonthly)} a month`
+      ].join('\n');
+    } catch (e) {
+      result.textContent = (e as Error).message;
+      result.classList.add('error');
+      tbody.replaceChildren();
+      summary = '';
+    }
+  }
+
+  restoreInputs(ids);
+  [...Object.values(ids).map((id) => document.getElementById(id)!), ...taxOptionInputs('pr')].forEach((input) => {
+    input.addEventListener('input', update);
+    input.addEventListener('change', update);
+  });
+  const copyBtn = document.getElementById('pr-copy') as HTMLButtonElement;
+  copyBtn.addEventListener('click', () => copyWithFeedback(copyBtn, summary));
+  const shareBtn = document.getElementById('pr-share') as HTMLButtonElement;
+  shareBtn.addEventListener('click', () => copyShareLink(Object.fromEntries(Object.entries(ids).map(([k, id]) => [k, el(id).value])), shareBtn));
+  update();
+</script>
+
+<style>
+  .pay-tool { display: flex; flex-direction: column; gap: var(--space-4); }
+  .pay-tool .field { margin-bottom: 0; }
+  .pay-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: var(--space-4); }
+  #pr-result { line-height: 1.8; margin-bottom: var(--space-3); }
+  .pay-table-wrap { overflow-x: auto; }
+  #pr-table :global(td), #pr-table th:nth-child(n + 2) { text-align: right; white-space: nowrap; }
+  .pay-note { font-size: 0.85rem; color: var(--color-text-muted); margin: var(--space-2) 0 0; }
+</style>

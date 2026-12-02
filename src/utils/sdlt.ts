@@ -1,11 +1,11 @@
 /**
  * Stamp Duty Land Tax (SDLT) for residential property in England and Northern Ireland.
- * Used only to compare with Welsh Land Transaction Tax (see ltt.ts).
+ * Used by the LTT comparison guide and by propertyTax.ts (the UK stamp duty calculator).
  *
  * Source: https://www.gov.uk/stamp-duty-land-tax/residential-property-rates
- * (rates read on 30 November 2026; the page does not show the date they apply from).
- * Not covered: the 2% surcharge for buyers who are not UK resident, and the rule
- * that the higher rates do not apply below a minimum price.
+ * (read on 30 November 2026 and again on 2 December 2026). The GOV.UK higher-rates guidance says the
+ * residential rates changed from 1 April 2025. The £40,000 minimum for the higher rates and the 2%
+ * non-UK resident surcharge are applied in propertyTax.ts, not here.
  */
 
 import type { LttBand } from './ltt';

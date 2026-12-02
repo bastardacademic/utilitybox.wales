@@ -1,0 +1,75 @@
+---
+import ToolLayout from '../../components/ToolLayout.astro';
+import HourlyRateConverter from '../../components/calculators/HourlyRateConverter.astro';
+import { toolSchema, faqSchema } from '../../utils/seo';
+import { convertPay } from '../../utils/pay';
+import { calculateUKSalary } from '../../utils/calculators';
+
+const description =
+  'Convert an hourly rate to a yearly salary, or a salary to an hourly rate, and see daily, weekly and monthly pay before and after tax for 2026/27.';
+
+const gbp = (n: number) => n.toLocaleString('en-GB', { style: 'currency', currency: 'GBP' });
+const fifteen = convertPay(15, 'hour');
+const thirtyK = convertPay(30000, 'year');
+const fifteenNet = calculateUKSalary({ grossAnnual: fifteen.year }).netAnnual;
+
+const faqs = [
+  {
+    question: 'How do I convert an hourly rate to a yearly salary?',
+    answer: `Multiply the hourly rate by your hours a week, then by the number of paid weeks in a year. For example, £15 an hour for 37.5 hours a week over 52 weeks is £15 × 37.5 × 52 = ${gbp(fifteen.year)} a year.`
+  },
+  {
+    question: 'How do I convert a salary to an hourly rate?',
+    answer: `Divide the yearly salary by your hours a week and by the paid weeks in a year. For example, £30,000 a year at 37.5 hours a week over 52 weeks is £30,000 ÷ (37.5 × 52) = ${gbp(thirtyK.hour)} an hour.`
+  },
+  {
+    question: 'Should I use 52 weeks a year?',
+    answer:
+      'Use 52 if your pay continues during holidays, which is usual for salaried jobs. If you are paid only for the weeks you work, for example as a contractor, use the number of weeks you expect to work instead. Fewer paid weeks means a lower yearly total for the same hourly rate.'
+  },
+  {
+    question: 'How is a month worked out?',
+    answer:
+      'A month here is a twelfth of a year. Months have different numbers of working days, so a calendar month of hourly pay can be a little more or a little less than this average.'
+  },
+  {
+    question: 'What is the take-home pay?',
+    answer: `It is the yearly pay after income tax, National Insurance and any student loan repayment for the 2026/27 tax year, with no pension, divided into the same periods. For example, £15 an hour at 37.5 hours over 52 weeks leaves about ${gbp(fifteenNet)} a year.`
+  }
+];
+
+const schema = [toolSchema({ name: 'Hourly Rate to Salary Converter', description, path: '/tools/hourly-rate/' }), faqSchema(faqs)];
+---
+
+<ToolLayout
+  title="Hourly Rate to Salary Converter"
+  description={description}
+  category="Calculators"
+  schema={schema}
+  relatedTools={[
+    { href: '/tools/uk-salary/', label: 'UK Salary Calculator' },
+    { href: '/tools/pro-rata-salary/', label: 'Pro Rata Salary Calculator' },
+    { href: '/tools/pay-rise/', label: 'Pay Rise Calculator' }
+  ]}
+>
+  <HourlyRateConverter />
+
+  <Fragment slot="sidebar">
+    <div class="card side-card">
+      <h3>Your own hours</h3>
+      <p>Change the hours, days and paid weeks to match your job. Every figure updates as you type.</p>
+    </div>
+  </Fragment>
+
+  <Fragment slot="content">
+    <section class="tool-content">
+      <h2>Frequently asked questions</h2>
+      {faqs.map((faq) => (
+        <div class="faq-item">
+          <h3>{faq.question}</h3>
+          <p>{faq.answer}</p>
+        </div>
+      ))}
+    </section>
+  </Fragment>
+</ToolLayout>

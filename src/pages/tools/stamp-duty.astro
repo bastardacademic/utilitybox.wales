@@ -1,0 +1,136 @@
+---
+import ToolLayout from '../../components/ToolLayout.astro';
+import PropertyTaxCalculator from '../../components/calculators/PropertyTaxCalculator.astro';
+import { toolSchema, faqSchema } from '../../utils/seo';
+import { LTT_RATES } from '../../utils/ltt';
+import { SDLT_STANDARD, SDLT_FIRST_TIME_BUYER } from '../../utils/sdlt';
+import {
+  calculatePropertyTax,
+  LBTT_STANDARD,
+  LBTT_ADS_RATE,
+  NATIONS,
+  PROPERTY_TAX_CHECKED,
+  type Nation,
+  type Buyer
+} from '../../utils/propertyTax';
+
+const description =
+  'Free stamp duty calculator for the whole UK: Stamp Duty Land Tax in England and Northern Ireland, Land Transaction Tax in Wales, and LBTT in Scotland. For first-time buyers, home movers and additional homes.';
+
+const gbp0 = (n: number) => `£${n.toLocaleString('en-GB')}`;
+const gbp = (n: number) => n.toLocaleString('en-GB', { style: 'currency', currency: 'GBP', maximumFractionDigits: 0 });
+const bandsText = (bands: { upTo: number; rate: number }[]) =>
+  bands.map((b, i) => (b.upTo === Infinity ? `${b.rate}% above ${gbp0(bands[i - 1].upTo)}` : `${b.rate}% up to ${gbp0(b.upTo)}`)).join(', ');
+
+const EXAMPLE_PRICE = 300_000;
+const nations = Object.keys(NATIONS) as Nation[];
+const buyers: [Buyer, string][] = [['home', 'Moving home'], ['first-time', 'First-time buyer'], ['additional', 'Additional home']];
+const example = buyers.map(([buyer, label]) => ({ label, totals: nations.map((n) => calculatePropertyTax(EXAMPLE_PRICE, n, buyer).total) }));
+
+const faqs = [
+  {
+    question: 'Do I pay stamp duty in Wales or Scotland?',
+    answer:
+      'Not Stamp Duty Land Tax. It applies only in England and Northern Ireland. Wales has Land Transaction Tax (LTT) and Scotland has Land and Buildings Transaction Tax (LBTT). They work in a similar way, with rates for bands of the price, but the bands and rates are different. The tax depends on where the property is, not where you live.'
+  },
+  {
+    question: 'What relief do first-time buyers get?',
+    answer:
+      'In England and Northern Ireland, first-time buyers pay no Stamp Duty up to £300,000 and 5% on the part from £300,001 to £500,000. Above £500,000 the relief is lost completely. In Scotland, first-time buyer relief raises the nil-rate band to £175,000, which saves up to £600. Wales has no first-time buyer relief.'
+  },
+  {
+    question: 'How much extra do I pay for a second home or buy-to-let?',
+    answer:
+      `England and Northern Ireland add 5 percentage points to every Stamp Duty band. Wales has a separate table of higher LTT rates, from 5% to 17%. Scotland adds an Additional Dwelling Supplement of ${LBTT_ADS_RATE}% of the purchase price on top of normal LBTT. In all three, these extra charges do not apply when the price is less than £40,000. There are exceptions, for example when you replace your main home, so check the official guidance.`
+  },
+  {
+    question: 'What is the non-UK resident surcharge?',
+    answer:
+      'In England and Northern Ireland, buyers who are not UK resident usually pay a 2% surcharge on top of all other Stamp Duty rates, including first-time buyer rates and the higher rates for additional homes. GOV.UK has the rules on who counts as not UK resident.'
+  },
+  {
+    question: 'Does this calculator include every relief?',
+    answer:
+      'No. It covers first-time buyer relief and the extra charges for additional homes and non-UK residents. It does not cover other reliefs, linked transactions, leases, or exceptions such as replacing your main home. Your conveyancer, or HMRC, the Welsh Revenue Authority or Revenue Scotland, gives the figure you must pay.'
+  }
+];
+
+const schema = [
+  toolSchema({ name: 'Stamp Duty Calculator (England, Wales and Scotland)', description, path: '/tools/stamp-duty/' }),
+  faqSchema(faqs)
+];
+---
+
+<ToolLayout
+  title="Stamp Duty Calculator for England, Wales and Scotland"
+  description={description}
+  category="Calculators"
+  schema={schema}
+  relatedTools={[
+    { href: '/tools/land-transaction-tax/', label: 'Land Transaction Tax Calculator (Wales)' },
+    { href: '/tools/loan/', label: 'Loan / Mortgage Repayment Calculator' },
+    { href: '/tools/uk-salary/', label: 'UK Salary Calculator' }
+  ]}
+>
+  <PropertyTaxCalculator />
+
+  <Fragment slot="sidebar">
+    <div class="card side-card">
+      <h3>Rates used</h3>
+      <p>
+        From <a href="https://www.gov.uk/stamp-duty-land-tax/residential-property-rates" rel="noopener noreferrer" target="_blank">GOV.UK</a>,
+        the <a href="https://www.gov.wales/land-transaction-tax-rates-and-bands" rel="noopener noreferrer" target="_blank">Welsh Government</a>
+        and <a href="https://revenue.scot/taxes/land-buildings-transaction-tax/residential-property" rel="noopener noreferrer" target="_blank">Revenue Scotland</a>,
+        checked on {PROPERTY_TAX_CHECKED}. If the rates change, the official pages are correct and this calculator may not be.
+      </p>
+    </div>
+    <div class="card side-card">
+      <h3>For guidance only</h3>
+      <p>Residential purchases only. It does not cover other reliefs, linked transactions or leases.</p>
+    </div>
+  </Fragment>
+
+  <Fragment slot="content">
+    <section class="tool-content">
+      <h2>Three taxes, one calculator</h2>
+      <p>
+        The tax on buying a home depends on where in the UK the home is. All three taxes work in bands: each rate applies
+        only to the part of the price inside its band, not to the whole price.
+      </p>
+      <ul>
+        <li><strong>England and Northern Ireland, Stamp Duty Land Tax:</strong> {bandsText(SDLT_STANDARD)}. First-time buyers: {bandsText(SDLT_FIRST_TIME_BUYER)}, if the price is £500,000 or less.</li>
+        <li><strong>Wales, Land Transaction Tax:</strong> {bandsText(LTT_RATES.residential.bands)}. Additional homes: {bandsText(LTT_RATES.higher.bands)}.</li>
+        <li><strong>Scotland, Land and Buildings Transaction Tax:</strong> {bandsText(LBTT_STANDARD)}. First-time buyers pay nothing on the first £175,000. Additional homes also pay an Additional Dwelling Supplement of {LBTT_ADS_RATE}% of the purchase price.</li>
+      </ul>
+
+      <h2>A {gbp0(EXAMPLE_PRICE)} home in each part of the UK</h2>
+      <div class="table-scroll">
+        <table>
+          <thead><tr><th scope="col"></th>{nations.map((n) => <th scope="col" class="num">{NATIONS[n].label}</th>)}</tr></thead>
+          <tbody>
+            {example.map((row) => (
+              <tr><th scope="row">{row.label}</th>{row.totals.map((t) => <td class="num">{gbp(t)}</td>)}</tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p>
+        For Wales in more detail, see the <a href="/tools/land-transaction-tax/">Land Transaction Tax calculator</a> and
+        <a href="/guides/land-transaction-tax-vs-stamp-duty/">how LTT compares with stamp duty</a>.
+      </p>
+
+      <h2>Frequently asked questions</h2>
+      {faqs.map((faq) => (
+        <div class="faq-item">
+          <h3>{faq.question}</h3>
+          <p>{faq.answer}</p>
+        </div>
+      ))}
+    </section>
+  </Fragment>
+</ToolLayout>
+
+<style>
+  .table-scroll { overflow-x: auto; margin-bottom: var(--space-4); }
+  .num { text-align: right; white-space: nowrap; }
+</style>

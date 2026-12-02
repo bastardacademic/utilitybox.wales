@@ -1,0 +1,115 @@
+---
+import TaxOptions from './TaxOptions.astro';
+---
+
+<div class="pay-tool">
+  <div class="pay-grid">
+    <div class="field">
+      <label class="label" for="rise-salary">Current salary (£ a year)</label>
+      <input id="rise-salary" class="input" type="number" min="0" step="any" value="30000" />
+    </div>
+    <div class="field">
+      <label class="label" for="rise-value">Pay rise</label>
+      <input id="rise-value" class="input" type="number" step="any" value="5" />
+    </div>
+    <div class="field">
+      <label class="label" for="rise-mode">Rise is</label>
+      <select id="rise-mode" class="input">
+        <option value="percent" selected>A percentage (%)</option>
+        <option value="amount">An amount (£ a year)</option>
+      </select>
+    </div>
+  </div>
+
+  <TaxOptions prefix="rise" pension />
+
+  <div class="field">
+    <div class="result-row">
+      <span class="label">Result</span>
+      <div class="result-actions">
+        <button type="button" class="copy-btn" id="rise-share">🔗 Share</button>
+        <button type="button" class="copy-btn" id="rise-copy">Copy summary</button>
+      </div>
+    </div>
+    <div class="result-box" id="rise-result" aria-live="polite"></div>
+    <div class="pay-table-wrap">
+      <table id="rise-table">
+        <thead><tr><th scope="col"></th><th scope="col">Before</th><th scope="col">After</th><th scope="col">Change</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <p class="pay-note">For 2026/27. The pension contribution is taken from gross pay before tax and National Insurance, as in the UK salary calculator.</p>
+  </div>
+</div>
+
+<script>
+  import { payRise } from '../../utils/pay';
+  import { gbp, readTaxOptions, taxOptionInputs, copyWithFeedback, restoreInputs } from '../../utils/payForm';
+  import { copyShareLink } from '../../utils/shareLink';
+
+  const ids = { salary: 'rise-salary', rise: 'rise-value', mode: 'rise-mode', region: 'rise-region', loan: 'rise-loan', pension: 'rise-pension' };
+  const el = (id: string) => document.getElementById(id) as HTMLInputElement;
+  const num = (id: string) => parseFloat(el(id).value);
+  const result = document.getElementById('rise-result') as HTMLElement;
+  const tbody = document.querySelector('#rise-table tbody') as HTMLElement;
+  let summary = '';
+  const signed = (n: number) => (n > 0 ? '+' : n < 0 ? '−' : '') + gbp.format(Math.abs(n));
+
+  function update() {
+    try {
+      const r = payRise(num('rise-salary'), num('rise-value'), el('rise-mode').value as 'percent' | 'amount', readTaxOptions('rise'));
+      const keptPct = Math.round(r.kept * 100);
+      result.classList.remove('error');
+      result.innerHTML =
+        `New salary: <strong>${gbp.format(r.after.grossAnnual)}</strong> a year<br>` +
+        `Take-home: <strong>${signed(r.netRise / 12)}</strong> a month (${signed(r.netRise)} a year)` +
+        (r.grossRise > 0 ? `<br>You keep <strong>${keptPct}p</strong> of every extra £1.` : '');
+      const rows: [string, number, number][] = [
+        ['Salary', r.before.grossAnnual, r.after.grossAnnual],
+        ['Income tax', r.before.incomeTax, r.after.incomeTax],
+        ['National Insurance', r.before.nationalInsurance, r.after.nationalInsurance],
+        ['Student loan', r.before.studentLoan, r.after.studentLoan],
+        ['Pension', r.before.pensionContribution, r.after.pensionContribution],
+        ['Take-home a year', r.before.netAnnual, r.after.netAnnual],
+        ['Take-home a month', r.before.netMonthly, r.after.netMonthly]
+      ];
+      tbody.replaceChildren(...rows.map(([label, a, b]) => {
+        const tr = document.createElement('tr');
+        const th = document.createElement('th'); th.scope = 'row'; th.textContent = label; tr.append(th);
+        for (const text of [gbp.format(a), gbp.format(b), signed(b - a)]) { const td = document.createElement('td'); td.textContent = text; tr.append(td); }
+        return tr;
+      }));
+      summary = [
+        `Pay rise from ${gbp.format(r.before.grossAnnual)} to ${gbp.format(r.after.grossAnnual)}`,
+        `Take-home: ${signed(r.netRise)} a year, ${signed(r.netRise / 12)} a month`,
+        ...(r.grossRise > 0 ? [`You keep ${keptPct}p of every extra £1`] : [])
+      ].join('\n');
+    } catch (e) {
+      result.textContent = (e as Error).message;
+      result.classList.add('error');
+      tbody.replaceChildren();
+      summary = '';
+    }
+  }
+
+  restoreInputs(ids);
+  [...Object.values(ids).map((id) => document.getElementById(id)!), ...taxOptionInputs('rise')].forEach((input) => {
+    input.addEventListener('input', update);
+    input.addEventListener('change', update);
+  });
+  const copyBtn = document.getElementById('rise-copy') as HTMLButtonElement;
+  copyBtn.addEventListener('click', () => copyWithFeedback(copyBtn, summary));
+  const shareBtn = document.getElementById('rise-share') as HTMLButtonElement;
+  shareBtn.addEventListener('click', () => copyShareLink(Object.fromEntries(Object.entries(ids).map(([k, id]) => [k, el(id).value])), shareBtn));
+  update();
+</script>
+
+<style>
+  .pay-tool { display: flex; flex-direction: column; gap: var(--space-4); }
+  .pay-tool .field { margin-bottom: 0; }
+  .pay-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: var(--space-4); }
+  #rise-result { line-height: 1.8; margin-bottom: var(--space-3); }
+  .pay-table-wrap { overflow-x: auto; }
+  #rise-table :global(td), #rise-table th:nth-child(n + 2) { text-align: right; white-space: nowrap; }
+  .pay-note { font-size: 0.85rem; color: var(--color-text-muted); margin: var(--space-2) 0 0; }
+</style>

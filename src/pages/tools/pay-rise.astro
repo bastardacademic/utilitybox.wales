@@ -1,0 +1,71 @@
+---
+import ToolLayout from '../../components/ToolLayout.astro';
+import PayRiseCalculator from '../../components/calculators/PayRiseCalculator.astro';
+import { toolSchema, faqSchema } from '../../utils/seo';
+import { payRise } from '../../utils/pay';
+
+const description =
+  'See what a pay rise means after tax: your new take-home pay per month and per year, and how much of each extra pound you keep, for the 2026/27 tax year.';
+
+const pence = (r: { kept: number }) => `${Math.round(r.kept * 100)}p`;
+const basic = payRise(30000, 1000, 'amount');
+const basicPlan2 = payRise(35000, 1000, 'amount', { studentLoanPlan: 'plan2' });
+const higher = payRise(60000, 1000, 'amount');
+const taper = payRise(105000, 1000, 'amount');
+
+const faqs = [
+  {
+    question: 'How much of a pay rise do I keep?',
+    answer: `It depends on your tax band. In England, Wales and Northern Ireland, an extra £1 in the basic-rate band loses 20p in income tax and 8p in National Insurance, so you keep ${pence(basic)}. In the higher-rate band you pay 40% tax and 2% National Insurance, so you keep ${pence(higher)}. A student loan takes another 9p above your plan's threshold: on Plan 2 at £35,000 you keep ${pence(basicPlan2)}.`
+  },
+  {
+    question: 'Why do I keep so little between £100,000 and £125,140?',
+    answer: `Your personal allowance goes down by £1 for every £2 you earn over £100,000, and is gone at £125,140. So each extra £1 is taxed at 40% and also makes another 50p taxable at 40%. With 2% National Insurance, you keep ${pence(taper)} of each extra £1 in this range.`
+  },
+  {
+    question: 'Can a pay rise leave me worse off?',
+    answer:
+      'Not through income tax, National Insurance or student loans. Each rate applies only to the pay above its threshold, so a rise always increases your take-home pay, even if only a little. Other things that depend on income, such as some benefits, are not included here.'
+  },
+  {
+    question: 'Does a pension contribution change the result?',
+    answer:
+      'Yes. The pension percentage is taken from gross pay before tax and National Insurance, as in the UK salary calculator. Some schemes work differently, so check your payslip.'
+  }
+];
+
+const schema = [toolSchema({ name: 'Pay Rise Calculator', description, path: '/tools/pay-rise/' }), faqSchema(faqs)];
+---
+
+<ToolLayout
+  title="Pay Rise Calculator"
+  description={description}
+  category="Calculators"
+  schema={schema}
+  relatedTools={[
+    { href: '/tools/uk-salary/', label: 'UK Salary Calculator' },
+    { href: '/tools/hourly-rate/', label: 'Hourly Rate to Salary Converter' },
+    { href: '/tools/pro-rata-salary/', label: 'Pro Rata Salary Calculator' }
+  ]}
+>
+  <PayRiseCalculator />
+
+  <Fragment slot="sidebar">
+    <div class="card side-card">
+      <h3>2026/27 tax year</h3>
+      <p>Uses the same income tax, National Insurance and student loan figures as the UK salary calculator, checked against GOV.UK.</p>
+    </div>
+  </Fragment>
+
+  <Fragment slot="content">
+    <section class="tool-content">
+      <h2>Frequently asked questions</h2>
+      {faqs.map((faq) => (
+        <div class="faq-item">
+          <h3>{faq.question}</h3>
+          <p>{faq.answer}</p>
+        </div>
+      ))}
+    </section>
+  </Fragment>
+</ToolLayout>
