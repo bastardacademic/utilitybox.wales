@@ -1,0 +1,205 @@
+---
+import { NATIONS } from '../../utils/propertyTax';
+
+const BUYERS = [
+  ['home', 'Moving home (no other property)'],
+  ['first-time', 'First-time buyer'],
+  ['additional', 'Additional home (second home, buy-to-let)']
+] as const;
+---
+
+<div class="pt-tool">
+  <div class="field">
+    <label class="label" for="pt-price">Purchase price (£)</label>
+    <input id="pt-price" class="input" type="number" min="0" step="1000" value="300000" inputmode="numeric" />
+  </div>
+
+  <div class="pt-choices">
+    <fieldset class="pt-group">
+      <legend class="label">Where is the property?</legend>
+      {Object.entries(NATIONS).map(([value, n], i) => (
+        <label><input type="radio" name="pt-nation" value={value} checked={i === 0} /> {n.label}</label>
+      ))}
+    </fieldset>
+
+    <fieldset class="pt-group">
+      <legend class="label">Who is buying?</legend>
+      {BUYERS.map(([value, label], i) => (
+        <label><input type="radio" name="pt-buyer" value={value} checked={i === 0} /> {label}</label>
+      ))}
+    </fieldset>
+  </div>
+
+  <label class="pt-check" id="pt-nonres-label">
+    <input type="checkbox" id="pt-nonres" /> The buyer is not UK resident (adds the 2% Stamp Duty surcharge in England and Northern Ireland)
+  </label>
+
+  <div class="field">
+    <div class="result-row">
+      <span class="label">Result</span>
+      <div class="result-actions">
+        <button type="button" class="copy-btn" id="pt-share">🔗 Share</button>
+        <button type="button" class="copy-btn" id="pt-copy">Copy summary</button>
+      </div>
+    </div>
+    <div class="result-box" id="pt-result" aria-live="polite"></div>
+    <ul class="pt-notes" id="pt-notes"></ul>
+  </div>
+
+  <div class="pt-table-wrap">
+    <table id="pt-table">
+      <caption class="visually-hidden">Tax by band</caption>
+      <thead><tr><th scope="col">Part of the price</th><th scope="col">Rate</th><th scope="col">Tax</th></tr></thead>
+      <tbody></tbody>
+    </table>
+  </div>
+
+  <div>
+    <h3 class="pt-compare-heading">The same purchase in each part of the UK</h3>
+    <div class="pt-table-wrap">
+      <table id="pt-compare">
+        <thead><tr><th scope="col">Where</th><th scope="col">Tax</th><th scope="col">Total</th><th scope="col">Of the price</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<script>
+  import { calculatePropertyTax, NATIONS, type Nation, type Buyer, type TaxLine } from '../../utils/propertyTax';
+  import { getShareParams, copyShareLink } from '../../utils/shareLink';
+
+  const priceInput = document.getElementById('pt-price') as HTMLInputElement;
+  const nonres = document.getElementById('pt-nonres') as HTMLInputElement;
+  const result = document.getElementById('pt-result') as HTMLElement;
+  const notesList = document.getElementById('pt-notes') as HTMLElement;
+  const tbody = document.querySelector('#pt-table tbody') as HTMLElement;
+  const compareBody = document.querySelector('#pt-compare tbody') as HTMLElement;
+  const copyBtn = document.getElementById('pt-copy') as HTMLButtonElement;
+  const shareBtn = document.getElementById('pt-share') as HTMLButtonElement;
+  const radios = document.querySelectorAll<HTMLInputElement>('input[name="pt-nation"], input[name="pt-buyer"]');
+
+  const gbp = new Intl.NumberFormat('en-GB', { style: 'currency', currency: 'GBP' });
+  const whole = new Intl.NumberFormat('en-GB', { style: 'currency', currency: 'GBP', maximumFractionDigits: 0 });
+  let lastSummary = '';
+
+  const checked = (name: string) => document.querySelector<HTMLInputElement>(`input[name="${name}"]:checked`)?.value;
+
+  function lineLabel(l: TaxLine, price: number): string {
+    if (l.kind === 'supplement') return `Additional Dwelling Supplement (whole price)`;
+    const top = Math.min(l.upTo, price);
+    if (l.from === 0) return `First ${whole.format(top)}`;
+    return `${whole.format(l.from + 1)} to ${whole.format(top)}`;
+  }
+
+  function cell(tr: HTMLElement, text: string, strong = false) {
+    const td = document.createElement('td');
+    if (strong) { const s = document.createElement('strong'); s.textContent = text; td.append(s); } else td.textContent = text;
+    tr.append(td);
+  }
+
+  function update() {
+    const nation = (checked('pt-nation') ?? 'england-ni') as Nation;
+    const buyer = (checked('pt-buyer') ?? 'home') as Buyer;
+    const price = parseFloat(priceInput.value);
+
+    if (Number.isNaN(price) || price < 0) {
+      result.textContent = 'Enter a purchase price of £0 or more';
+      result.classList.add('error');
+      notesList.replaceChildren();
+      tbody.replaceChildren();
+      compareBody.replaceChildren();
+      lastSummary = '';
+      return;
+    }
+
+    const options = { nonUkResident: nonres.checked };
+    const r = calculatePropertyTax(price, nation, buyer, options);
+    const n = NATIONS[nation];
+    result.classList.remove('error');
+    result.innerHTML =
+      `${n.tax} (${n.shortTax}): <strong>${gbp.format(r.total)}</strong><br>` +
+      `Effective rate: <strong>${r.effectiveRate.toFixed(2)}%</strong> of ${gbp.format(price)}`;
+
+    notesList.replaceChildren(...r.notes.map((t) => { const li = document.createElement('li'); li.textContent = t; return li; }));
+
+    const used = r.lines.filter((l) => l.taxable > 0);
+    tbody.replaceChildren(...used.map((l) => {
+      const tr = document.createElement('tr');
+      cell(tr, lineLabel(l, price)); cell(tr, `${l.rate}%`); cell(tr, gbp.format(l.tax));
+      return tr;
+    }));
+
+    compareBody.replaceChildren(...(Object.keys(NATIONS) as Nation[]).map((key) => {
+      const c = calculatePropertyTax(price, key, buyer, options);
+      const tr = document.createElement('tr');
+      if (key === nation) tr.className = 'pt-current';
+      cell(tr, NATIONS[key].label, key === nation); cell(tr, NATIONS[key].shortTax); cell(tr, gbp.format(c.total), key === nation); cell(tr, `${c.effectiveRate.toFixed(2)}%`);
+      return tr;
+    }));
+
+    lastSummary = [
+      `${n.tax} on ${gbp.format(price)} in ${n.label}`,
+      ...used.map((l) => `${lineLabel(l, price)} at ${l.rate}%: ${gbp.format(l.tax)}`),
+      `Total: ${gbp.format(r.total)} (${r.effectiveRate.toFixed(2)}%)`,
+      ...r.notes
+    ].join('\n');
+  }
+
+  priceInput.addEventListener('input', update);
+  nonres.addEventListener('change', update);
+  radios.forEach((r) => r.addEventListener('change', update));
+
+  copyBtn.addEventListener('click', async () => {
+    if (!lastSummary) return;
+    try {
+      await navigator.clipboard.writeText(lastSummary);
+      const original = copyBtn.textContent;
+      copyBtn.textContent = 'Copied!';
+      setTimeout(() => { copyBtn.textContent = original; }, 1500);
+    } catch {
+      // Clipboard API unavailable: do nothing.
+    }
+  });
+
+  shareBtn.addEventListener('click', () => {
+    const params: Record<string, string> = { price: priceInput.value, nation: checked('pt-nation') ?? '', buyer: checked('pt-buyer') ?? '' };
+    if (nonres.checked) params.nonres = '1';
+    copyShareLink(params, shareBtn);
+  });
+
+  // Pre-fill from a shared link, for example ?price=300000&nation=scotland&buyer=first-time
+  (function restoreFromShareLink() {
+    const params = getShareParams();
+    const price = params.get('price');
+    if (price !== null && !Number.isNaN(parseFloat(price))) priceInput.value = price;
+    for (const name of ['nation', 'buyer']) {
+      const value = params.get(name);
+      const radio = value ? document.querySelector<HTMLInputElement>(`input[name="pt-${name}"][value="${CSS.escape(value)}"]`) : null;
+      if (radio) radio.checked = true;
+    }
+    nonres.checked = params.get('nonres') === '1';
+  })();
+
+  update();
+</script>
+
+<style>
+  .pt-tool { display: flex; flex-direction: column; gap: var(--space-4); }
+  .pt-tool .field { margin-bottom: 0; }
+  .pt-choices { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-4); }
+  .pt-group { border: 0; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--space-2); }
+  .pt-group label, .pt-check { display: flex; align-items: flex-start; gap: var(--space-2); cursor: pointer; }
+  .pt-group label { font-weight: 600; }
+  .pt-group input, .pt-check input { margin-top: 0.3em; }
+  .pt-check { font-size: 0.9rem; color: var(--color-text-muted); }
+  #pt-result { line-height: 1.8; }
+  .pt-notes { margin: var(--space-2) 0 0; padding-left: 1.1rem; color: var(--color-text-muted); font-size: 0.9rem; }
+  .pt-notes:empty { display: none; }
+  .pt-table-wrap { overflow-x: auto; }
+  .pt-compare-heading { font-size: 1rem; margin-bottom: var(--space-2); }
+  /* The script creates the rows, so the td selectors must be :global. */
+  table :global(td:nth-child(n + 2)), table th:nth-child(n + 2) { text-align: right; white-space: nowrap; }
+  #pt-compare :global(td:nth-child(2)), #pt-compare th:nth-child(2) { text-align: left; }
+  @media (max-width: 560px) { .pt-choices { grid-template-columns: 1fr; } }
+</style>

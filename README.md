@@ -15,6 +15,7 @@ Free online calculators and everyday utility tools, built with [Astro](https://a
 - Loan/mortgage repayment calculator (monthly payment, total interest)
 - Budget calculator (monthly income vs spending, compared with the 50/30/20 guideline)
 - Land Transaction Tax calculator for Wales (main residential, higher residential and non-residential rates, band by band)
+- Stamp duty calculator for the whole UK (SDLT in England/NI, LTT in Wales, LBTT in Scotland; first-time buyers, additional homes, non-UK resident surcharge)
 
 **Networking**
 - CIDR / subnet calculator (network & broadcast address, host ranges, subnet splitting)
@@ -76,7 +77,7 @@ Free online calculators and everyday utility tools, built with [Astro](https://a
 src/
   components/
     calculators/    Scientific, Currency, Measurements, UKSalary, NetworkCalc, Ipv6Calculator, BandwidthCalculator,
-                       PercentageCalculator, VatCalculator, TipCalculator, LoanCalculator, BudgetCalculator, LttCalculator
+                       PercentageCalculator, VatCalculator, TipCalculator, LoanCalculator, BudgetCalculator, LttCalculator, PropertyTaxCalculator
     tools/           WordUnscrambler, WordBuilder, RandomString, UuidGenerator, LoremIpsum,
                        JsonFormatter, RegexTester, DiffViewer, Base64Tool, JwtDecoder, CronParser,
                        HttpStatusReference, PortReference, MacFormatter, IpConverter, DnsLookup, DnsRecordReference, StatusChecker, DiceRoller, CardRandomiser,
@@ -118,6 +119,7 @@ src/
     finance.ts                  Percentage, VAT, tip, and loan repayment math
     budget.ts                    Monthly budget maths + 50/30/20 comparison
     ltt.ts                        Welsh Land Transaction Tax rate tables and calculation (update when gov.wales changes the rates)
+    propertyTax.ts                Residential property tax in all three UK systems (uses ltt.ts and sdlt.ts; LBTT rates here)
     httpStatus.ts                 HTTP status code reference data
     ports.ts                       Common port number reference data
     mac.ts                          MAC address validation/formatting
