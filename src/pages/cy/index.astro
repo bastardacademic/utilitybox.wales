@@ -83,16 +83,24 @@ const websiteSchema = {
   }
   .tool-card {
     display: block;
-    padding: var(--space-5);
-    border-left: 3px solid var(--color-primary);
+    padding: 1.1rem 1.25rem;
     color: var(--color-text);
-    transition: border-color 0.15s ease, transform 0.15s ease;
+    /* Tinted tile: no border or shadow, rounded corners. */
+    background: var(--color-surface-alt);
+    border: 0;
+    border-radius: 16px;
+    box-shadow: none;
+    transition: background-color 0.15s ease;
   }
   .tool-card:hover {
-    border-color: var(--color-primary);
     text-decoration: none;
-    transform: translateY(-2px);
+    background: var(--color-border);
+    background: color-mix(in srgb, var(--color-primary) 7%, var(--color-surface-alt));
   }
-  .tool-card h3 { margin-bottom: var(--space-2); color: var(--color-primary); }
+  .tool-card:focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
+  }
+  .tool-card h3 { margin-bottom: var(--space-2); font-family: var(--font-sans); font-size: 1.02rem; font-weight: 650; color: var(--color-text); }
   .tool-card p { color: var(--color-text-muted); font-size: 0.95rem; margin: 0; }
 </style>
