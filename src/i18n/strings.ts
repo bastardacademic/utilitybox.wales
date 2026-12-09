@@ -24,6 +24,8 @@ export const UI = {
     themeToggle: 'Toggle dark mode',
     seasonOn: (name: string) => `Seasonal colours: ${name}. Select to turn off`,
     seasonOff: 'Seasonal colours are off. Select to turn on',
+    arcadeOn: 'Arcade look is on. Select to go back to the paper look',
+    arcadeOff: 'Arcade look is off. Select to turn it on',
     seasonNames: {
       winter: 'Winter', spring: 'Spring', summer: 'Summer', autumn: 'Autumn',
       'st-david': "St David's Day", 'st-dwynwen': "St Dwynwen's Day", halloween: 'Halloween', christmas: 'Christmas'
@@ -50,6 +52,8 @@ export const UI = {
     themeToggle: "Troi'r modd tywyll ymlaen neu i ffwrdd",
     seasonOn: (name: string) => `Lliwiau tymhorol: ${name}. Dewiswch i'w diffodd`,
     seasonOff: "Mae'r lliwiau tymhorol wedi'u diffodd. Dewiswch i'w troi ymlaen",
+    arcadeOn: "Mae'r wedd arcêd ymlaen. Dewiswch i fynd yn ôl i'r wedd bapur", // CHECK
+    arcadeOff: "Mae'r wedd arcêd i ffwrdd. Dewiswch i'w throi ymlaen", // CHECK
     seasonNames: {
       winter: 'Gaeaf', spring: 'Gwanwyn', summer: 'Haf', autumn: 'Hydref',
       'st-david': 'Dydd Gŵyl Dewi', 'st-dwynwen': 'Dydd Santes Dwynwen', halloween: 'Calan Gaeaf', christmas: 'Nadolig'

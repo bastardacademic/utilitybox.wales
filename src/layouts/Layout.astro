@@ -1,6 +1,7 @@
 ---
 import '../styles/global.css';
 import '../styles/seasons.css';
+import '../styles/arcade.css';
 import { UI, CY_NAV, type Lang } from '../i18n/strings';
 
 interface Props {
@@ -260,6 +261,17 @@ const navGroups = [
         } catch (e) {}
 
         if (active) root.setAttribute('data-palette', active);
+
+        // Arcade look (an optional 8-bit theme, see src/styles/arcade.css).
+        // ?look=arcade or ?look=off previews it without saving the choice.
+        let look = '';
+        try { if (localStorage.getItem('look') === 'arcade') look = 'arcade'; } catch (e) {}
+        try {
+          const previewLook = new URLSearchParams(location.search).get('look');
+          if (previewLook === 'arcade') look = 'arcade';
+          else if (previewLook === 'off') look = '';
+        } catch (e) {}
+        if (look) root.setAttribute('data-look', look);
         const meta = document.querySelector('meta[name="theme-color"]');
         if (meta && active) meta.setAttribute('content', themeColours[active]);
       })();
@@ -271,8 +283,8 @@ const navGroups = [
     <header class="site-header">
       <div class="container header-inner">
         <a href={lang === 'cy' ? '/cy/' : '/'} class="brand">
-          <span class="brand-mark">UB</span>
-          <span>UtilityBox</span>
+          <span class="brand-mark" aria-hidden="true">UB</span>
+          <span class="brand-name">UtilityBox</span>
         </a>
         <nav class="site-nav" aria-label={t.navLabel}>
           <button class="nav-toggle" id="nav-toggle" aria-expanded="false" aria-controls="nav-menu">
@@ -303,6 +315,10 @@ const navGroups = [
             {t.otherLanguage}
           </a>
         )}
+        <button id="look-toggle" class="theme-toggle look-toggle" aria-pressed="false" type="button">
+          <span aria-hidden="true">👾</span>
+          <span id="look-label" class="visually-hidden">{t.arcadeOff}</span>
+        </button>
         <button id="season-toggle" class="theme-toggle season-toggle" aria-pressed="true" type="button">
           <span id="season-icon" aria-hidden="true">🍂</span>
           <span id="season-label" class="visually-hidden">Seasonal colours</span>
@@ -403,6 +419,38 @@ const navGroups = [
       });
 
       updateSeasonToggle();
+
+      // Arcade look on/off.
+      const lookToggle = document.getElementById('look-toggle');
+      const lookLabel = document.getElementById('look-label');
+      const paperColour = () => document.documentElement.getAttribute('data-palette')
+        ? document.documentElement.getAttribute('data-palette-auto-colour') ?? '#a83e2a'
+        : '#a83e2a';
+
+      function updateLookToggle() {
+        const on = document.documentElement.getAttribute('data-look') === 'arcade';
+        const text = on ? ui.arcadeOn : ui.arcadeOff;
+        if (lookLabel) lookLabel.textContent = text;
+        lookToggle?.setAttribute('aria-pressed', String(on));
+        lookToggle?.setAttribute('title', text);
+        const meta = document.querySelector('meta[name="theme-color"]');
+        meta?.setAttribute('content', on ? (currentTheme() === 'dark' ? '#12131f' : '#6a2fc0') : paperColour());
+      }
+
+      lookToggle?.addEventListener('click', () => {
+        const root = document.documentElement;
+        if (root.getAttribute('data-look') === 'arcade') {
+          root.removeAttribute('data-look');
+          try { localStorage.removeItem('look'); } catch {}
+        } else {
+          root.setAttribute('data-look', 'arcade');
+          try { localStorage.setItem('look', 'arcade'); } catch {}
+        }
+        updateLookToggle();
+      });
+
+      toggle?.addEventListener('click', updateLookToggle);
+      updateLookToggle();
 
       const navToggle = document.getElementById('nav-toggle');
       const navMenu = document.getElementById('nav-menu');
@@ -632,11 +680,15 @@ const navGroups = [
         padding: var(--space-2);
       }
       .lang-switch:hover { color: var(--color-primary); }
-      .season-toggle {
+      .look-toggle {
         margin-left: auto;
       }
-      .lang-switch + .season-toggle {
+      .lang-switch + .look-toggle {
         margin-left: 0;
+      }
+      .look-toggle[aria-pressed='false'] span {
+        filter: grayscale(1);
+        opacity: 0.45;
       }
       .season-toggle[aria-pressed='false'] #season-icon {
         filter: grayscale(1);
@@ -679,6 +731,25 @@ const navGroups = [
         .nav-menu.open { display: flex; }
         .site-nav { position: relative; order: 3; flex-basis: 100%; }
         .header-inner { flex-wrap: wrap; }
+      }
+      /* Three toggles and the language link must fit beside the logo on a phone. */
+      @media (max-width: 480px) {
+        .header-inner { gap: var(--space-2); }
+        .theme-toggle { width: 34px; height: 34px; font-size: 1rem; }
+        .lang-switch { padding-inline: var(--space-1); }
+      }
+      /* On the narrowest phones only the UB mark shows; screen readers still read the name. */
+      @media (max-width: 359px) {
+        .brand-name {
+          position: absolute;
+          width: 1px;
+          height: 1px;
+          overflow: hidden;
+          clip: rect(0 0 0 0);
+          white-space: nowrap;
+        }
+      }
+      @media (max-width: 780px) {
 
         .nav-single {
           padding: var(--space-2) 0;

@@ -1,0 +1,244 @@
+/* -------------------------------------------------------------------------
+   UtilityBox arcade look: an optional 8-bit theme
+   The visitor turns it on with the 👾 button in the header. The inline
+   script in Layout.astro then sets data-look="arcade" on <html> before
+   paint ('look' = 'arcade' in localStorage; ?look=arcade or ?look=off
+   previews it). The arcade look replaces the paper and seasonal colours,
+   and has its own light and dark versions.
+
+   Fonts: Press Start 2P and Silkscreen, both SIL Open Font License 1.1
+   (licence files in public/fonts/arcade/). Browsers download a font only
+   when a page uses it, so paper-look visitors download nothing.
+   Silkscreen has no ŵ or ŷ, so Press Start 2P is its fallback.
+
+   Gems: public/img/gems/<category slug>.svg. An element with
+   data-gem="<slug>" gives its children that category's gem.
+
+   Keep text pairs at WCAG AA (4.5:1) if you change a colour.
+   ------------------------------------------------------------------------- */
+
+@font-face {
+  font-family: 'Press Start 2P';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('/fonts/arcade/press-start-2p-latin-400-normal.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Press Start 2P';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('/fonts/arcade/press-start-2p-latin-ext-400-normal.woff2') format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Silkscreen';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('/fonts/arcade/silkscreen-latin-400-normal.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+/* Colours: light */
+:root[data-look='arcade'] {
+  --color-bg: #f3efe2;
+  --color-surface: #fffdf6;
+  --color-surface-alt: #ebe5d2;
+  --color-border: #c9c2ad;
+  --color-text: #191a2c;
+  --color-text-muted: #4c4f6b;
+  --color-primary: #6a2fc0;
+  --color-primary-hover: #55239c;
+  --color-primary-contrast: #ffffff;
+  --color-accent: #00705b;
+  --px: #2a2c45;            /* pixel outline */
+  --px-btn: #3d1a73;        /* button outline */
+  --font-pixel: 'Press Start 2P', 'Silkscreen', ui-monospace, monospace;
+  --font-pixel-small: 'Silkscreen', 'Press Start 2P', ui-monospace, monospace;
+  --radius-sm: 0;
+  --radius-md: 0;
+  --radius-lg: 0;
+}
+
+/* Colours: dark (system setting, then the dark toggle) */
+@media (prefers-color-scheme: dark) {
+  :root[data-look='arcade']:not([data-theme='light']) {
+    --color-bg: #12131f;
+    --color-surface: #1b1d2e;
+    --color-surface-alt: #24273d;
+    --color-border: #3d4268;
+    --color-text: #f2f0e6;
+    --color-text-muted: #b9b5cc;
+    --color-primary: #ffcc33;
+    --color-primary-hover: #ffe07a;
+    --color-primary-contrast: #12131f;
+    --color-accent: #3ee0c0;
+    --px: #4a5080;
+    --px-btn: #9a7414;
+  }
+}
+:root[data-look='arcade'][data-theme='dark'] {
+  --color-bg: #12131f;
+  --color-surface: #1b1d2e;
+  --color-surface-alt: #24273d;
+  --color-border: #3d4268;
+  --color-text: #f2f0e6;
+  --color-text-muted: #b9b5cc;
+  --color-primary: #ffcc33;
+  --color-primary-hover: #ffe07a;
+  --color-primary-contrast: #12131f;
+  --color-accent: #3ee0c0;
+  --px: #4a5080;
+  --px-btn: #9a7414;
+}
+
+/* Seasonal colours do not apply to the arcade look, so hide their button. */
+:root[data-look='arcade'] .season-toggle { display: none; }
+
+/* Type: pixel fonts for headings and small labels; body text stays readable. */
+html:root[data-look='arcade'] :is(h1, h2, h3, h4) {
+  font-family: var(--font-pixel);
+  font-weight: 400;
+  font-style: normal;
+  letter-spacing: 0;
+  line-height: 1.55;
+}
+html:root[data-look='arcade'] .hero h1 { font-style: normal; }
+html:root[data-look='arcade'] h1 { font-size: clamp(1rem, 0.8rem + 1vw, 1.5rem); }
+html:root[data-look='arcade'] h2 { font-size: clamp(0.85rem, 0.78rem + 0.4vw, 1.05rem); }
+html:root[data-look='arcade'] h3 { font-size: 0.78rem; }
+html:root[data-look='arcade'] h4 { font-size: 0.7rem; }
+html:root[data-look='arcade'] .side-card :is(h2, h3) { font-size: 0.75rem; }
+
+html:root[data-look='arcade'] :is(.label, .tag, th, .breadcrumb, .copy-btn, .btn) {
+  font-family: var(--font-pixel-small);
+  letter-spacing: 0.02em;
+}
+html:root[data-look='arcade'] th { font-size: 0.75rem; letter-spacing: 0; }
+html:root[data-look='arcade'] tbody th { font-family: var(--font-sans); font-size: inherit; }
+
+html:root[data-look='arcade'] .brand { font-family: var(--font-pixel); font-weight: 400; font-size: 0.85rem; }
+@media (max-width: 480px) {
+  html:root[data-look='arcade'] .brand { font-size: 0.68rem; }
+}
+html:root[data-look='arcade'] .brand-mark {
+  font-family: var(--font-pixel);
+  font-weight: 400;
+  font-size: 0.7rem;
+  box-shadow: 0 -3px 0 0 var(--px), 0 3px 0 0 var(--px), -3px 0 0 0 var(--px), 3px 0 0 0 var(--px);
+}
+
+/* Pixel borders: square corners, a stepped outline made with box-shadow. */
+html:root[data-look='arcade'] :is(.card, .result-box, .tool-card, .theme-toggle, .hero) {
+  border-color: transparent;
+  border-radius: 0;
+  box-shadow: 0 -3px 0 0 var(--px), 0 3px 0 0 var(--px), -3px 0 0 0 var(--px), 3px 0 0 0 var(--px);
+}
+html:root[data-look='arcade'] .result-box { border-left: 0; }
+html:root[data-look='arcade'] .hero { margin: 3px 3px 0; }
+html:root[data-look='arcade'] .site-header { border-bottom: 3px solid var(--px); }
+html:root[data-look='arcade'] .site-footer { border-top: 3px solid var(--px); }
+
+html:root[data-look='arcade'] :is(.input, select.input, textarea.input) {
+  border: 0;
+  border-radius: 0;
+  box-shadow: inset 0 0 0 2px var(--px);
+}
+html:root[data-look='arcade'] :is(.input, select.input, textarea.input):focus {
+  outline: 3px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+html:root[data-look='arcade'] .btn {
+  border: 0;
+  border-radius: 0;
+  margin: 3px 3px 6px;
+  box-shadow: 0 -3px 0 0 var(--px-btn), 0 3px 0 0 var(--px-btn), -3px 0 0 0 var(--px-btn), 3px 0 0 0 var(--px-btn), 0 6px 0 0 var(--px);
+  transition: none;
+}
+html:root[data-look='arcade'] .btn:active {
+  transform: translateY(3px);
+  box-shadow: 0 -3px 0 0 var(--px-btn), 0 3px 0 0 var(--px-btn), -3px 0 0 0 var(--px-btn), 3px 0 0 0 var(--px-btn);
+}
+html:root[data-look='arcade'] .btn-secondary { --px-btn: var(--px); }
+
+/* Tool cards: a gem in the top corner that bobs on hover. */
+html:root[data-look='arcade'] .tool-card {
+  position: relative;
+  margin: 3px;
+  background: var(--color-surface);
+  padding-right: 3rem;
+}
+html:root[data-look='arcade'] .tool-card:hover,
+html:root[data-look='arcade'] .tool-card:focus-visible {
+  --px: var(--color-primary);
+  background: var(--color-surface-alt);
+}
+html:root[data-look='arcade'] .tool-card h3 {
+  font-family: var(--font-pixel);
+  font-size: 0.75rem;
+  font-weight: 400;
+  color: var(--color-primary);
+}
+html:root[data-look='arcade'] [data-gem] .tool-card::before {
+  content: '';
+  position: absolute;
+  top: 0.9rem;
+  right: 0.9rem;
+  width: 25px;
+  height: 20px;
+  background: var(--gem) center / contain no-repeat;
+  image-rendering: pixelated;
+}
+html:root[data-look='arcade'] .tool-card:hover::before { animation: ub-gem-bob 0.6s steps(2) infinite; }
+
+/* Category headings and tool page titles get their category's gem. */
+html:root[data-look='arcade'] [data-gem] > h2::before,
+html:root[data-look='arcade'] [data-gem] .tool-header h1::before,
+html:root[data-look='arcade'] [data-gem] .category-heading::before {
+  content: '';
+  display: inline-block;
+  width: 1.25em;
+  height: 1em;
+  margin-right: 0.6em;
+  vertical-align: -0.1em;
+  background: var(--gem) center / contain no-repeat;
+  image-rendering: pixelated;
+}
+
+[data-gem='calculators'] { --gem: url('/img/gems/calculators.svg'); }
+[data-gem='networking'] { --gem: url('/img/gems/networking.svg'); }
+[data-gem='word-games'] { --gem: url('/img/gems/word-games.svg'); }
+[data-gem='generators'] { --gem: url('/img/gems/generators.svg'); }
+[data-gem='developer-tools'] { --gem: url('/img/gems/developer-tools.svg'); }
+[data-gem='cheatsheets'] { --gem: url('/img/gems/cheatsheets.svg'); }
+
+/* A row of all six gems under the homepage title. */
+.gem-row { display: none; }
+html:root[data-look='arcade'] .gem-row {
+  display: flex;
+  justify-content: center;
+  gap: 0.9rem;
+  margin: 0 0 var(--space-4);
+  padding: 0;
+  list-style: none;
+}
+html:root[data-look='arcade'] .gem-row li {
+  width: 25px;
+  height: 20px;
+  background: var(--gem) center / contain no-repeat;
+  image-rendering: pixelated;
+}
+html:root[data-look='arcade'] .gem-row li:nth-child(even) { animation: ub-gem-bob 1.2s steps(2) infinite; }
+
+@keyframes ub-gem-bob {
+  50% { transform: translateY(-3px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html:root[data-look='arcade'] .tool-card:hover::before,
+  html:root[data-look='arcade'] .gem-row li { animation: none; }
+}
