@@ -29,13 +29,16 @@ const itemListSchema = {
   <section class="hero">
     <div class="container">
       <h1>Free tools that just work.</h1>
+      <ul class="gem-row" aria-hidden="true">
+        {toolGroups.map((group) => <li data-gem={group.slug}></li>)}
+      </ul>
       <p class="hero-sub">Calculators, converters, generators and more — fast, private, and free to use.</p>
     </div>
   </section>
 
   <div class="container tools-directory">
     {toolGroups.map((group) => (
-      <section class="tool-group">
+      <section class="tool-group" data-gem={group.slug}>
         <h2><a href={`/${group.slug}/`} class="group-link">{group.category}</a></h2>
         <div class="tool-cards">
           {group.tools.map((tool) => (

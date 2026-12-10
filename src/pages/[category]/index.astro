@@ -42,13 +42,13 @@ const schemas = [
 
 <Layout title={group.title} description={description}>
   {schemas.map((s) => <script type="application/ld+json" set:html={JSON.stringify(s)} />)}
-  <div class="container category-page">
+  <div class="container category-page" data-gem={group.slug}>
     <nav class="breadcrumb" aria-label="Breadcrumb">
       <a href="/">Home</a>
       <span aria-hidden="true">/</span>
       <span class="tag">{group.category}</span>
     </nav>
-    <h1>{group.category}</h1>
+    <h1 class="category-heading">{group.category}</h1>
     <p class="category-intro">{group.intro}</p>
 
     <div class="tool-cards">
@@ -106,6 +106,12 @@ const schemas = [
   .tool-card:hover h2::after,
   .tool-card:focus-visible h2::after { opacity: 1; }
   .tool-card p { margin-bottom: 0; color: var(--color-text-muted); font-size: 0.9rem; }
+
+  /* Arcade look (src/styles/arcade.css): boxed rows with room for the gem. */
+  :global(:root[data-look='arcade']) .tool-cards { gap: 1rem 1.25rem; }
+  :global(:root[data-look='arcade']) .tool-card { padding: 1rem 3rem 1rem 1.25rem; }
+  :global(:root[data-look='arcade']) .tool-card h2 { font-size: 0.78rem; margin-bottom: 0.5rem; }
+  :global(:root[data-look='arcade']) .tool-card h2::after { content: ' ▶'; }
   .other-categories { margin-top: var(--space-8); }
   .other-categories h2 { font-size: 1.2rem; }
   .other-categories ul { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-5); }

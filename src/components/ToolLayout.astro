@@ -20,6 +20,8 @@ const t = UI[lang];
 const homePath = lang === 'cy' ? '/cy/' : '/';
 // Welsh pages have no category page, so their category tag is not a link.
 const catPath = lang === 'en' ? categoryPath(category) : undefined;
+// The category's gem for the arcade look (src/styles/arcade.css). The Welsh pages are all calculators.
+const gem = categoryPath(category)?.slice(1, -1) ?? (lang === 'cy' ? 'calculators' : undefined);
 const schemas = schema ? (Array.isArray(schema) ? schema : [schema]) : [];
 
 const breadcrumbSchema = {
@@ -38,7 +40,7 @@ const breadcrumbSchema = {
     <script type="application/ld+json" set:html={JSON.stringify(entry)} />
   ))}
   <script type="application/ld+json" set:html={JSON.stringify(breadcrumbSchema)} />
-  <div class="container tool-page">
+  <div class="container tool-page" data-gem={gem}>
     <nav class="breadcrumb" aria-label="Breadcrumb">
       <a href={homePath}>{t.home}</a>
       <span aria-hidden="true">/</span>
