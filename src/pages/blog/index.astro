@@ -1,0 +1,78 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import { getPosts, postPath, formatDate, BLOG_AUTHOR } from '../../utils/blog';
+
+const posts = await getPosts();
+const byYear = new Map<number, typeof posts>();
+for (const post of posts) {
+  const year = post.data.date.getUTCFullYear();
+  byYear.set(year, [...(byYear.get(year) ?? []), post]);
+}
+
+const description =
+  'The BastardAcademic blog: writing on information security, tech tools, the web, politics, Wales and whatever else comes to mind, since 2018.';
+
+const schema = {
+  '@context': 'https://schema.org',
+  '@type': 'Blog',
+  name: 'BastardAcademic',
+  url: 'https://utilitybox.wales/blog/',
+  description,
+  author: { '@type': 'Person', name: BLOG_AUTHOR },
+  blogPost: posts.slice(0, 10).map((p) => ({
+    '@type': 'BlogPosting',
+    headline: p.data.title,
+    datePublished: p.data.date.toISOString(),
+    url: new URL(postPath(p), 'https://utilitybox.wales').href
+  }))
+};
+---
+
+<Layout title="Blog" description={description}>
+  <script type="application/ld+json" set:html={JSON.stringify(schema)} />
+  <div class="container blog-index">
+    <header class="blog-head">
+      <p class="tag">Blog</p>
+      <h1>BastardAcademic</h1>
+      <p class="blog-intro">
+        Writing on information security, tech tools, the web, politics, Wales and whatever else comes to mind.
+        The blog moved here from bastardacademic.co.uk in December 2026.
+      </p>
+      <p class="blog-feed"><a href="/blog/rss.xml">RSS feed</a></p>
+    </header>
+
+    {[...byYear].map(([year, list]) => (
+      <section class="blog-year">
+        <h2>{year}</h2>
+        <ul class="post-list">
+          {list.map((post) => (
+            <li>
+              <a href={postPath(post)} class="post-link">
+                <span class="post-title">{post.data.title}</span>
+                <time datetime={post.data.date.toISOString()}>{formatDate(post.data.date)}</time>
+              </a>
+              <p>{post.data.description}</p>
+            </li>
+          ))}
+        </ul>
+      </section>
+    ))}
+  </div>
+</Layout>
+
+<style>
+  .blog-index { padding-block: var(--space-6) var(--space-8); max-width: 820px; }
+  .blog-head { margin-bottom: var(--space-6); }
+  .blog-intro { color: var(--color-text-muted); font-size: 1.1rem; max-width: 640px; }
+  .blog-feed { font-size: 0.95rem; }
+  .blog-year h2 { font-size: 1.3rem; border-bottom: 1px solid var(--color-border); padding-bottom: var(--space-2); }
+  .post-list { list-style: none; padding: 0; margin: 0 0 var(--space-6); }
+  .post-list li { padding-block: var(--space-3); border-bottom: 1px dotted var(--color-border); }
+  .post-list li:last-child { border-bottom: 0; }
+  .post-link { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: var(--space-1) var(--space-4); }
+  .post-link:hover { text-decoration: none; }
+  .post-title { font-family: var(--font-serif); font-size: 1.15rem; font-weight: 600; color: var(--color-text); }
+  .post-link:hover .post-title, .post-link:focus-visible .post-title { color: var(--color-primary); text-decoration: underline; }
+  .post-link time { font-family: var(--font-mono); font-size: 0.8rem; color: var(--color-text-muted); white-space: nowrap; }
+  .post-list p { margin: var(--space-1) 0 0; color: var(--color-text-muted); font-size: 0.95rem; }
+</style>

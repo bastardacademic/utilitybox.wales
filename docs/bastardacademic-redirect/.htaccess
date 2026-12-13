@@ -1,0 +1,15 @@
+# Redirects for www.bastardacademic.co.uk and bastardacademic.co.uk (Apache, for example IONOS web hosting).
+# Every old Listed address goes to the same post on UtilityBox, with a permanent (301) redirect:
+#   /31300/back-to-the-grind  ->  https://utilitybox.wales/blog/back-to-the-grind/
+# The post addresses on UtilityBox use the same slugs as Listed, so one rule covers all 30 posts.
+
+RewriteEngine On
+
+# Posts: /<listed id>/<slug>
+RewriteRule ^[0-9]+/([a-z0-9-]+)/?$ https://utilitybox.wales/blog/$1/ [R=301,L]
+
+# RSS feed
+RewriteRule ^feed\.rss$ https://utilitybox.wales/blog/rss.xml [R=301,L]
+
+# Everything else (home page, guestbook, subscribe): the blog index
+RewriteRule ^ https://utilitybox.wales/blog/ [R=301,L]
