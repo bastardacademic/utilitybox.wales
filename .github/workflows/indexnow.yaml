@@ -1,0 +1,30 @@
+# Tells search engines (Bing, Yandex and others that use IndexNow) about pages that
+# were added, changed or removed, after a push to main is deployed.
+# See scripts/indexnow-submit.mjs. This is separate from the Deploy Now workflows,
+# which IONOS asks us not to edit.
+
+name: IndexNow
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: indexnow
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  submit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22.x
+      - name: Wait for the deploy, then submit changed pages
+        run: node scripts/indexnow-submit.mjs
