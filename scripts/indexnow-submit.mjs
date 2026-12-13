@@ -7,8 +7,12 @@
 //
 // With no earlier manifest (the first run), it submits every page once.
 //
+// Manual mode: with URLS set (space- or newline-separated), it submits those URLs
+// at once and skips the manifest steps. Used by the workflow's "Run workflow" button.
+//
 // Environment:
-//   GITHUB_SHA     the commit to wait for (required)
+//   GITHUB_SHA     the commit to wait for (required, except in manual mode)
+//   URLS           manual mode: the URLs to submit
 //   SITE           default https://utilitybox.wales
 //   DRY_RUN=1      print the URLs, do not submit
 //   WAIT_MINUTES   how long to wait for the deploy, default 30
@@ -23,7 +27,8 @@ const WAIT_MS = Number(process.env.WAIT_MINUTES ?? 30) * 60_000;
 const POLL_MS = Number(process.env.POLL_SECONDS ?? 30) * 1000;
 const ENDPOINT = 'https://api.indexnow.org/indexnow';
 
-if (!COMMIT) throw new Error('GITHUB_SHA is not set');
+const MANUAL = (process.env.URLS ?? '').split(/\s+/).filter(Boolean);
+if (!COMMIT && MANUAL.length === 0) throw new Error('GITHUB_SHA is not set');
 
 async function liveManifest() {
   const res = await fetch(`${SITE}/indexnow-manifest.json?t=${Date.now()}`, { cache: 'no-store' });
@@ -34,7 +39,42 @@ async function liveManifest() {
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
-const before = await liveManifest();
+async function submit(urlList) {
+  // The API takes up to 10,000 URLs per request.
+  for (let i = 0; i < urlList.length; i += 10_000) {
+    const res = await fetch(ENDPOINT, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json; charset=utf-8' },
+      body: JSON.stringify({ host: HOST, key: KEY, keyLocation: `${SITE}/${KEY}.txt`, urlList: urlList.slice(i, i + 10_000) }),
+    });
+    console.log(`IndexNow response: HTTP ${res.status} ${await res.text()}`);
+    if (res.status !== 200 && res.status !== 202) process.exit(1);
+  }
+}
+
+if (MANUAL.length) {
+  const bad = MANUAL.filter((u) => { try { return new URL(u).host !== HOST; } catch { return true; } });
+  if (bad.length) throw new Error(`Not URLs on ${HOST}: ${bad.join(' ')}`);
+  console.log(`Manual mode: submitting ${MANUAL.length} URLs.`);
+  for (const u of MANUAL) console.log(`  ${u}`);
+  if (DRY_RUN) { console.log('DRY_RUN: not submitted.'); process.exit(0); }
+  await submit(MANUAL);
+  process.exit(0);
+}
+
+// The first read must work, or there is nothing to compare with later.
+// The server sometimes fails a single request (a TLS error, 13 Dec 2026), so try a few times.
+let before;
+for (let attempt = 1; ; attempt++) {
+  try {
+    before = await liveManifest();
+    break;
+  } catch (e) {
+    if (attempt === 5) throw e;
+    console.log(`Reading the live manifest failed (${e.cause?.code ?? e.message}), try ${attempt} of 5. Trying again.`);
+    await sleep(attempt * 5000);
+  }
+}
 if (before?.commit === COMMIT) {
   console.log('This commit was already live before the check started. Nothing to compare, so nothing is submitted.');
   process.exit(0);
@@ -69,14 +109,4 @@ const skipped = changed.length + removed.length - urlList.length;
 if (skipped) console.log(`Skipped ${skipped} URLs that are not on ${HOST}.`);
 if (urlList.length === 0) process.exit(0);
 if (DRY_RUN) { console.log('DRY_RUN: not submitted.'); process.exit(0); }
-
-// The API takes up to 10,000 URLs per request.
-for (let i = 0; i < urlList.length; i += 10_000) {
-  const res = await fetch(ENDPOINT, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json; charset=utf-8' },
-    body: JSON.stringify({ host: HOST, key: KEY, keyLocation: `${SITE}/${KEY}.txt`, urlList: urlList.slice(i, i + 10_000) }),
-  });
-  console.log(`IndexNow response: HTTP ${res.status} ${await res.text()}`);
-  if (res.status !== 200 && res.status !== 202) process.exit(1);
-}
+await submit(urlList);
