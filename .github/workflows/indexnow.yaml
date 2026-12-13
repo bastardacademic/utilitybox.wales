@@ -9,6 +9,11 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+    inputs:
+      urls:
+        description: 'URLs to submit now, separated by spaces or new lines. Leave empty to compare with the last deploy.'
+        required: false
+        type: string
 
 concurrency:
   group: indexnow
@@ -28,3 +33,5 @@ jobs:
           node-version: 22.x
       - name: Wait for the deploy, then submit changed pages
         run: node scripts/indexnow-submit.mjs
+        env:
+          URLS: ${{ inputs.urls }}
