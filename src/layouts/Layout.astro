@@ -121,6 +121,10 @@ const navGroups = [
       { href: '/tools/kql-cheatsheet/', label: 'KQL' },
       { href: '/tools/si-units-cheatsheet/', label: 'SI Units' }
     ]
+  },
+  {
+    label: 'Blog',
+    links: [{ href: '/blog/', label: 'Blog' }]
   }
 ];
 ---
@@ -338,6 +342,8 @@ const navGroups = [
         <p>&copy; {new Date().getFullYear()} {t.footerTagline}</p>
         <p class="footer-links">
           <a href={lang === 'cy' ? '/cy/' : '/'}>{t.home}</a>
+          <span aria-hidden="true">·</span>
+          <a href="/blog/">Blog</a>
           <span aria-hidden="true">·</span>
           <a href="/faq/">{t.faq}</a>
           <span aria-hidden="true">·</span>

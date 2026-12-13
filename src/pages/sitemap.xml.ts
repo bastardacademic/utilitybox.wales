@@ -1,5 +1,6 @@
 import type { APIRoute } from 'astro';
 import { TOOL_GROUPS } from '../utils/toolCatalog';
+import { getPosts, postPath } from '../utils/blog';
 
 const SITE = 'https://utilitybox.wales';
 
@@ -82,13 +83,23 @@ const PAGES: { path: string; priority: string; changefreq: string }[] = [
   ...TOOL_GROUPS.map((g) => ({ path: `/${g.slug}/`, priority: '0.8', changefreq: 'monthly' }))
 ];
 
-export const GET: APIRoute = () => {
-  const lastmod = new Date().toISOString().split('T')[0];
+type Entry = { path: string; priority: string; changefreq: string; lastmod?: string };
 
-  const urlEntries = PAGES.map(
+export const GET: APIRoute = async () => {
+  const lastmod = new Date().toISOString().split('T')[0];
+  const posts = await getPosts();
+  const day = (d: Date) => d.toISOString().split('T')[0];
+  const entries: Entry[] = [
+    ...PAGES,
+    { path: '/blog/', priority: '0.7', changefreq: 'weekly' },
+    // A post's lastmod is the date it last really changed, not the build date.
+    ...posts.map((p) => ({ path: postPath(p), priority: '0.6', changefreq: 'yearly', lastmod: day(p.data.updated ?? p.data.date) }))
+  ];
+
+  const urlEntries = entries.map(
     (page) => `  <url>
     <loc>${SITE}${page.path}</loc>
-    <lastmod>${lastmod}</lastmod>
+    <lastmod>${page.lastmod ?? lastmod}</lastmod>
     <changefreq>${page.changefreq}</changefreq>
     <priority>${page.priority}</priority>
   </url>`
