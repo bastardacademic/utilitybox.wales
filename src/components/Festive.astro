@@ -1,0 +1,364 @@
+---
+/**
+ * Christmas decorations: a string of lights hanging from the header, and snow
+ * falling down both sides of the page, which builds up at the bottom.
+ *
+ * When: 13 December to 6 January (UK date). The inline head script in
+ * Layout.astro sets data-festive on <html> when the decorations should show:
+ * in that date range, with seasonal colours on, and not in the arcade look.
+ * ?festive=on or ?festive=off previews them on any date.
+ *
+ * The seasonal colours button turns the decorations off and on as well.
+ * Visitors who ask for reduced motion get still lights and still snow.
+ *
+ * Put <Festive /> once, in the header (the lights hang from its bottom edge).
+ */
+---
+
+<div class="festive-lights" aria-hidden="true"></div>
+<canvas class="festive-snow" aria-hidden="true"></canvas>
+
+<script>
+  const root = document.documentElement;
+  const lights = document.querySelector<HTMLDivElement>('.festive-lights');
+  const canvas = document.querySelector<HTMLCanvasElement>('.festive-snow');
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const SVG_NS = 'http://www.w3.org/2000/svg';
+  const BULB_COLOURS = ['#e8364a', '#f6c445', '#2fb36b', '#3d8fe8', '#f08a2c'];
+
+  // Decorations follow the seasonal colours button and the arcade look.
+  const inSeason = root.hasAttribute('data-festive-season');
+  const wanted = () => inSeason && root.hasAttribute('data-palette') && root.getAttribute('data-look') !== 'arcade';
+
+  /* ---------------------------------------------------------------- lights */
+
+  function buildLights() {
+    if (!lights) return;
+    const width = lights.clientWidth;
+    if (!width) return;
+    const swags = Math.max(3, Math.round(width / 120));
+    const w = width / swags;
+    const top = 1;
+    const sag = 9;
+    const svg = document.createElementNS(SVG_NS, 'svg');
+    svg.setAttribute('width', String(width));
+    svg.setAttribute('height', '30');
+    svg.setAttribute('viewBox', `0 0 ${width} 30`);
+
+    let d = `M0 ${top}`;
+    for (let i = 0; i < swags; i++) d += ` Q${(i + 0.5) * w} ${top + sag * 2} ${(i + 1) * w} ${top}`;
+    const wire = document.createElementNS(SVG_NS, 'path');
+    wire.setAttribute('d', d);
+    wire.setAttribute('class', 'festive-wire');
+    svg.append(wire);
+
+    let n = 0;
+    for (let i = 0; i < swags; i++) {
+      for (const t of [0.2, 0.5, 0.8]) {
+        // Point on the quadratic curve, and the curve's slope there, so each bulb hangs straight down.
+        const x = i * w + t * w;
+        const y = (1 - t) ** 2 * top + 2 * (1 - t) * t * (top + sag * 2) + t ** 2 * top;
+        const g = document.createElementNS(SVG_NS, 'g');
+        g.setAttribute('transform', `translate(${x.toFixed(1)} ${y.toFixed(1)})`);
+        const cap = document.createElementNS(SVG_NS, 'rect');
+        cap.setAttribute('x', '-2');
+        cap.setAttribute('y', '0');
+        cap.setAttribute('width', '4');
+        cap.setAttribute('height', '3.5');
+        cap.setAttribute('rx', '0.8');
+        cap.setAttribute('class', 'festive-cap');
+        const bulb = document.createElementNS(SVG_NS, 'ellipse');
+        bulb.setAttribute('cx', '0');
+        bulb.setAttribute('cy', '7.5');
+        bulb.setAttribute('rx', '3.2');
+        bulb.setAttribute('ry', '4.6');
+        bulb.setAttribute('fill', BULB_COLOURS[n % BULB_COLOURS.length]);
+        bulb.setAttribute('class', `festive-bulb twinkle-${n % 4}`);
+        bulb.style.color = BULB_COLOURS[n % BULB_COLOURS.length];
+        g.append(cap, bulb);
+        svg.append(g);
+        n++;
+      }
+    }
+    lights.replaceChildren(svg);
+  }
+
+  /* ------------------------------------------------------------------ snow */
+
+  type Flake = { x: number; y: number; size: number; speed: number; drift: number; phase: number; star: boolean; side: 0 | 1 };
+
+  const ctx = canvas?.getContext('2d') ?? null;
+  let flakes: Flake[] = [];
+  let piles: [number[], number[]] = [[], []]; // snow height for each column of each side
+  let zones: [number, number][] = []; // [left x, width] of each side
+  let snowColour = '#ffffff';
+  let pileColour = '#ffffff';
+  let edgeColour = 'rgba(0,0,0,0.15)';
+  let raf = 0;
+  let last = 0;
+  let dpr = 1;
+  // The visible area, without any scrollbar.
+  const viewW = () => document.documentElement.clientWidth;
+  const viewH = () => document.documentElement.clientHeight;
+  const PILE_COLUMN = 4; // px per pile column
+  const PILE_MAX = 40; // px
+
+  function readColours() {
+    const cs = getComputedStyle(root);
+    snowColour = cs.getPropertyValue('--snow').trim() || '#ffffff';
+    pileColour = cs.getPropertyValue('--snow-pile').trim() || snowColour;
+    edgeColour = cs.getPropertyValue('--snow-edge').trim() || 'rgba(0,0,0,0.15)';
+  }
+
+  function sideWidth() {
+    const max = parseFloat(getComputedStyle(root).getPropertyValue('--max-width')) || 1120;
+    const gutter = (viewW() - max) / 2;
+    // Wide screens: the empty margins (at most 220px). Narrow screens: a thin strip at each edge.
+    return gutter > 40 ? Math.min(gutter, 220) : 14;
+  }
+
+  function newFlake(side: 0 | 1, anywhere: boolean): Flake {
+    const [left, width] = zones[side];
+    // Narrow strips (phones) get small dots only, so nothing large crosses onto the content.
+    const star = width > 40 && Math.random() < 0.35;
+    const drift = Math.min(6 + Math.random() * 14, width / 4);
+    return {
+      x: left + drift + Math.random() * Math.max(0, width - 2 * drift),
+      y: anywhere ? Math.random() * viewH() : -12,
+      size: star ? 4 + Math.random() * 4 : width > 40 ? 0.8 + Math.random() * 1.6 : 0.7 + Math.random() * 1,
+      speed: star ? 18 + Math.random() * 22 : 22 + Math.random() * 38, // px per second
+      drift,
+      phase: Math.random() * Math.PI * 2,
+      star,
+      side
+    };
+  }
+
+  function setupSnow() {
+    if (!canvas || !ctx) return;
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = Math.round(viewW() * dpr);
+    canvas.height = Math.round(viewH() * dpr);
+    const w = sideWidth();
+    zones = [[0, w], [viewW() - w, w]];
+    const area = 2 * w * viewH();
+    const count = Math.max(14, Math.min(150, Math.round(area / 7000)));
+    flakes = Array.from({ length: count }, (_, i) => newFlake((i % 2) as 0 | 1, true));
+    const columns = Math.ceil(w / PILE_COLUMN) + 1;
+    // The pile starts part-built, with an uneven top, and grows as flakes land.
+    const start = (reducedMotion.matches ? 0.75 : 0.45) * Math.min(PILE_MAX, w / 2);
+    const bump = (c: number) => start * (0.85 + 0.15 * Math.sin(c * 0.7) + 0.08 * Math.sin(c * 2.3));
+    // Keep any snow that has already built up when the window is resized.
+    piles = [0, 1].map((s) => Array.from({ length: columns }, (_, c) => piles[s]?.[c] ?? bump(c))) as [number[], number[]];
+    readColours();
+  }
+
+  function drawStar(x: number, y: number, r: number, turn: number) {
+    if (!ctx) return;
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(turn);
+    ctx.beginPath();
+    for (let i = 0; i < 6; i++) {
+      ctx.rotate(Math.PI / 3);
+      ctx.moveTo(0, 0);
+      ctx.lineTo(0, -r);
+      // Two small branches on each arm.
+      ctx.moveTo(0, -r * 0.55);
+      ctx.lineTo(r * 0.28, -r * 0.8);
+      ctx.moveTo(0, -r * 0.55);
+      ctx.lineTo(-r * 0.28, -r * 0.8);
+    }
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  function drawPile(side: 0 | 1) {
+    if (!ctx) return;
+    const [left, width] = zones[side];
+    const h = viewH();
+    const pile = piles[side];
+    // Fade the pile towards the content side, so it looks like a drift against the edge.
+    const points: [number, number][] = [];
+    for (let c = 0; c < pile.length; c++) {
+      const x = Math.min(left + c * PILE_COLUMN, left + width);
+      const towardsEdge = side === 0 ? 1 - (x - left) / width : (x - left) / width;
+      // Average with the neighbours, so the top of the drift is soft, not jagged.
+      const near = (pile[c - 1] ?? pile[c]) * 0.25 + pile[c] * 0.5 + (pile[c + 1] ?? pile[c]) * 0.25;
+      points.push([x, h - near * (0.25 + 0.75 * Math.sqrt(towardsEdge))]);
+    }
+    ctx.beginPath();
+    ctx.moveTo(left, h);
+    ctx.lineTo(points[0][0], points[0][1]);
+    for (let i = 1; i < points.length - 1; i++) {
+      const [x, y] = points[i];
+      const [nx, ny] = points[i + 1];
+      ctx.quadraticCurveTo(x, y, (x + nx) / 2, (y + ny) / 2);
+    }
+    ctx.lineTo(points[points.length - 1][0], points[points.length - 1][1]);
+    ctx.lineTo(left + width, h);
+    ctx.closePath();
+    ctx.fillStyle = pileColour;
+    ctx.fill();
+    ctx.strokeStyle = edgeColour;
+    ctx.lineWidth = 1;
+    ctx.stroke();
+  }
+
+  function draw() {
+    if (!ctx || !canvas) return;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, viewW(), viewH());
+    ctx.fillStyle = snowColour;
+    ctx.strokeStyle = snowColour;
+    ctx.lineCap = 'round';
+    for (const f of flakes) {
+      const x = f.x + Math.sin(f.phase) * f.drift;
+      if (f.star) {
+        ctx.lineWidth = Math.max(1, f.size / 5);
+        drawStar(x, f.y, f.size, f.phase * 0.3);
+      } else {
+        ctx.beginPath();
+        ctx.arc(x, f.y, f.size, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+    drawPile(0);
+    drawPile(1);
+  }
+
+  function step(now: number) {
+    const dt = Math.min((now - (last || now)) / 1000, 0.1);
+    last = now;
+    const h = viewH();
+    for (let i = 0; i < flakes.length; i++) {
+      const f = flakes[i];
+      f.y += f.speed * dt;
+      f.phase += dt * 0.9;
+      const [left] = zones[f.side];
+      const c = Math.max(0, Math.min(piles[f.side].length - 1, Math.round((f.x - left) / PILE_COLUMN)));
+      if (f.y >= h - piles[f.side][c] * 0.7) {
+        // Landed: the pile grows a little, up to its limit, and the flake starts again at the top.
+        const pile = piles[f.side];
+        for (let k = -2; k <= 2; k++) {
+          const j = c + k;
+          if (j >= 0 && j < pile.length) pile[j] = Math.min(PILE_MAX, pile[j] + (f.star ? 0.9 : 0.5) * (1 - Math.abs(k) / 3));
+        }
+        flakes[i] = newFlake(f.side, false);
+      }
+    }
+    draw();
+    raf = requestAnimationFrame(step);
+  }
+
+  /* ------------------------------------------------------------- on / off */
+
+  let running = false;
+
+  function start() {
+    if (running) return;
+    running = true;
+    root.setAttribute('data-festive', '');
+    buildLights();
+    setupSnow();
+    if (reducedMotion.matches) {
+      draw();
+    } else {
+      last = 0;
+      raf = requestAnimationFrame(step);
+    }
+  }
+
+  function stop() {
+    if (!running) return;
+    running = false;
+    root.removeAttribute('data-festive');
+    cancelAnimationFrame(raf);
+    lights?.replaceChildren();
+    ctx?.clearRect(0, 0, canvas?.width ?? 0, canvas?.height ?? 0);
+  }
+
+  function sync() {
+    if (wanted()) start();
+    else stop();
+  }
+
+  let resizeTimer = 0;
+  window.addEventListener('resize', () => {
+    clearTimeout(resizeTimer);
+    resizeTimer = window.setTimeout(() => {
+      if (!running) return;
+      buildLights();
+      setupSnow();
+      if (reducedMotion.matches) draw();
+    }, 150);
+  });
+
+  // Seasonal colours button, arcade look, and light/dark changes.
+  new MutationObserver(() => {
+    sync();
+    if (running) {
+      readColours();
+      if (reducedMotion.matches) draw();
+    }
+  }).observe(root, { attributes: true, attributeFilter: ['data-palette', 'data-look', 'data-theme'] });
+  window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => {
+    readColours();
+    if (running && reducedMotion.matches) draw();
+  });
+  reducedMotion.addEventListener('change', () => {
+    if (!running) return;
+    stop();
+    start();
+  });
+
+  sync();
+</script>
+
+<style>
+  .festive-lights,
+  .festive-snow {
+    display: none;
+    pointer-events: none;
+  }
+  :global(:root[data-festive]) .festive-lights {
+    display: block;
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 100%;
+    height: 30px;
+    overflow: hidden;
+    margin-top: -1px;
+  }
+  :global(:root[data-festive]) .festive-snow {
+    display: block;
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 30;
+  }
+  .festive-lights :global(svg) { display: block; }
+  .festive-lights :global(.festive-wire) {
+    fill: none;
+    stroke: var(--color-text-muted);
+    stroke-width: 1.4;
+  }
+  .festive-lights :global(.festive-cap) { fill: var(--color-text-muted); }
+  .festive-lights :global(.festive-bulb) {
+    filter: drop-shadow(0 0 3px currentColor);
+    animation: festive-twinkle 2.4s ease-in-out infinite;
+  }
+  .festive-lights :global(.twinkle-1) { animation-delay: -0.6s; animation-duration: 3.1s; }
+  .festive-lights :global(.twinkle-2) { animation-delay: -1.2s; animation-duration: 2.7s; }
+  .festive-lights :global(.twinkle-3) { animation-delay: -1.8s; animation-duration: 3.6s; }
+
+  @keyframes festive-twinkle {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.45; filter: none; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .festive-lights :global(.festive-bulb) { animation: none; }
+  }
+</style>
