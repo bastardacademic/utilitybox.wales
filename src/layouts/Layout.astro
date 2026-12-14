@@ -3,6 +3,7 @@ import '../styles/global.css';
 import '../styles/seasons.css';
 import '../styles/arcade.css';
 import { UI, CY_NAV, type Lang } from '../i18n/strings';
+import Festive from '../components/Festive.astro';
 
 interface Props {
   title: string;
@@ -276,6 +277,21 @@ const navGroups = [
           else if (previewLook === 'off') look = '';
         } catch (e) {}
         if (look) root.setAttribute('data-look', look);
+
+        // Christmas decorations (src/components/Festive.astro): 13 December to 6 January,
+        // UK date. They also need seasonal colours on and the paper look.
+        // ?festive=on or ?festive=off previews them on any date.
+        const m = Number(today.month), dd = Number(today.day);
+        let festiveSeason = (m === 12 && dd >= 13) || (m === 1 && dd <= 6);
+        try {
+          const previewFestive = new URLSearchParams(location.search).get('festive');
+          if (previewFestive === 'on') festiveSeason = true;
+          else if (previewFestive === 'off') festiveSeason = false;
+        } catch (e) {}
+        if (festiveSeason) {
+          root.setAttribute('data-festive-season', '');
+          if (active && look !== 'arcade') root.setAttribute('data-festive', '');
+        }
         const meta = document.querySelector('meta[name="theme-color"]');
         if (meta && active) meta.setAttribute('content', themeColours[active]);
       })();
@@ -331,6 +347,7 @@ const navGroups = [
           <span id="theme-icon" aria-hidden="true">🌙</span>
         </button>
       </div>
+      <Festive />
     </header>
 
     <main id="main-content" tabindex="-1">
