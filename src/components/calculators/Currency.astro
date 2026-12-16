@@ -113,16 +113,19 @@ const CURRENCIES = [
     resultBox.classList.remove('error');
 
     try {
-      const response = await fetch(`https://api.frankfurter.app/latest?amount=${amount}&from=${from}&to=${to}`);
+      // Frankfurter v2, limited to the ECB provider so the rates match what the page says.
+      const response = await fetch(`https://api.frankfurter.dev/v2/rates?base=${from}&quotes=${to}&providers=ecb`);
       if (!response.ok) throw new Error('Rate lookup failed');
       const data = await response.json();
-      const converted = data.rates?.[to];
+      const row = Array.isArray(data) ? data.find((r) => r?.quote === to) : undefined;
+      const rate = row?.rate;
 
-      if (typeof converted !== 'number') throw new Error('Rate unavailable for this pair');
+      if (typeof rate !== 'number') throw new Error('Rate unavailable for this pair');
+      const converted = amount * rate;
 
       resultBox.textContent = `${amount.toLocaleString()} ${from} = ${converted.toLocaleString(undefined, { maximumFractionDigits: 4 })} ${to}`;
       resultBox.setAttribute('data-valid', 'true');
-      rateNote.textContent = `1 ${from} = ${(converted / amount).toFixed(6)} ${to} · rates from Frankfurter (ECB), as of ${data.date}`;
+      rateNote.textContent = `1 ${from} = ${rate.toFixed(6)} ${to} · rates from Frankfurter (ECB), as of ${row.date}`;
     } catch (err) {
       resultBox.textContent = 'Could not fetch exchange rates. Please try again.';
       resultBox.classList.add('error');
