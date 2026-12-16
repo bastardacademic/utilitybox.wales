@@ -1,0 +1,31 @@
+---
+// Redirect pages for old Listed post addresses.
+// bastardacademic.co.uk uses IONOS domain forwarding, which keeps the path:
+//   bastardacademic.co.uk/31300/back-to-the-grind -> utilitybox.wales/blog//31300/back-to-the-grind
+// Each page sends the visitor on to the post (instant refresh, with a canonical link). Not in the sitemap.
+import { getPosts, postPath } from '../../../utils/blog';
+
+export async function getStaticPaths() {
+  const posts = await getPosts();
+  return posts.flatMap((post) => {
+    if (!post.data.listedUrl) return [];
+    const [listedId, listedSlug] = new URL(post.data.listedUrl).pathname.split('/').filter(Boolean);
+    if (!listedId || !listedSlug) return [];
+    return [{ params: { listedId, listedSlug }, props: { target: 'https://utilitybox.wales' + postPath(post), title: post.data.title } }];
+  });
+}
+
+const { target, title } = Astro.props as { target: string; title: string };
+---
+<!doctype html>
+<html lang="en-GB">
+  <head>
+    <meta charset="utf-8" />
+    <title>{title} | UtilityBox</title>
+    <link rel="canonical" href={target} />
+    <meta http-equiv="refresh" content={`0; url=${target}`} />
+  </head>
+  <body>
+    <p>This post has moved: <a href={target}>{title}</a>.</p>
+  </body>
+</html>
