@@ -386,3 +386,13 @@ tbody th {
   :root:not([data-theme='light']) { --snow: #e8eef5; --snow-pile: #e8eef5; --snow-edge: rgba(255, 255, 255, 0.35); }
 }
 :root[data-theme='dark'] { --snow: #e8eef5; --snow-pile: #e8eef5; --snow-edge: rgba(255, 255, 255, 0.35); }
+.prose table { margin: 0 0 var(--space-6); font-size: 0.95rem; line-height: 1.5; }
+.prose td { vertical-align: top; }
+.prose td:first-child { white-space: nowrap; overflow-wrap: normal; }
+@media (max-width: 480px) {
+  .prose table { font-size: 0.88rem; }
+  .prose th, .prose td { padding: var(--space-2); }
+  /* Fixed layout so long names wrap at word breaks, not in the middle of a word. */
+  .prose table { table-layout: fixed; }
+  .prose th:first-child, .prose td:first-child { width: 42%; white-space: normal; overflow-wrap: break-word; }
+}
