@@ -81,4 +81,4 @@ Next step then, was building up the server, and adding useful services for monit
 
 I'm currently looking to add to the above with Caddy and Infisical, given the latter have released a free licence for homelabs - I'll let you know how that goes in the new year!
 
-**Next time:** daily drivers and what's on my phone. This will be an important one for you Android users, given what Google are about to do - see [keepandroidopen.org](https://keepandroidopen.org) for more on that!
+**Next time:** [daily drivers and what's on my phone](/blog/2026-tools-list-part-2/). This will be an important one for you Android users, given what Google are about to do - see [keepandroidopen.org](https://keepandroidopen.org) for more on that!

@@ -396,3 +396,4 @@ tbody th {
   .prose table { table-layout: fixed; }
   .prose th:first-child, .prose td:first-child { width: 42%; white-space: normal; overflow-wrap: break-word; }
 }
+.prose td small { color: var(--color-text-muted); font-size: 0.8em; }
