@@ -1,8 +1,8 @@
 /**
  * Interface text in English and Welsh.
  *
- * The Welsh text was drafted by Claude (an AI model) and needs checking by a fluent Welsh
- * speaker before it goes live. Lines marked CHECK are the ones the drafter was least sure of.
+ * The Welsh text was drafted by Claude (an AI model) and checked by the site owner in
+ * January 2027. Check any new Welsh text the same way before it goes live.
  * The English text is exactly what the English pages showed before Welsh was added.
  *
  * Page text (FAQs, explanations) for the Welsh pages lives in the page files under
@@ -52,8 +52,8 @@ export const UI = {
     themeToggle: "Troi'r modd tywyll ymlaen neu i ffwrdd",
     seasonOn: (name: string) => `Lliwiau tymhorol: ${name}. Dewiswch i'w diffodd`,
     seasonOff: "Mae'r lliwiau tymhorol wedi'u diffodd. Dewiswch i'w troi ymlaen",
-    arcadeOn: "Mae'r wedd arcêd ymlaen. Dewiswch i fynd yn ôl i'r wedd bapur", // CHECK
-    arcadeOff: "Mae'r wedd arcêd i ffwrdd. Dewiswch i'w throi ymlaen", // CHECK
+    arcadeOn: "Mae'r wedd arcêd ymlaen. Dewiswch i fynd yn ôl i'r wedd bapur",
+    arcadeOff: "Mae'r wedd arcêd i ffwrdd. Dewiswch i'w throi ymlaen",
     seasonNames: {
       winter: 'Gaeaf', spring: 'Gwanwyn', summer: 'Haf', autumn: 'Hydref',
       'st-david': 'Dydd Gŵyl Dewi', 'st-dwynwen': 'Dydd Santes Dwynwen', halloween: 'Calan Gaeaf', christmas: 'Nadolig'
@@ -64,7 +64,7 @@ export const UI = {
     privacy: 'Polisi preifatrwydd (Saesneg)',
     terms: 'Telerau defnyddio (Saesneg)',
     kofi: '☕ Cefnogi ar Ko-fi',
-    noTracking: '🔒 Dim cyfrifon. Yr unig gwcis yw rhai Google AdSense', // CHECK
+    noTracking: '🔒 Dim cyfrifon. Yr unig gwcis yw rhai Google AdSense',
     otherLanguage: 'English',
     otherLanguageLabel: 'Read this page in English',
     aboutTool: "Am yr offeryn hwn",
@@ -234,7 +234,7 @@ export const SALARY_UI = {
     allowance: 'Lwfans personol',
     taxable: 'Incwm trethadwy',
     ratesUsed: 'Cyfraddau treth incwm a ddefnyddiwyd',
-    effective: 'Cyfradd dreth effeithiol (treth + YG)', // CHECK: "YG" for Yswiriant Gwladol
+    effective: 'Cyfradd dreth effeithiol (treth + YG)',
     bandsHeading: 'Treth incwm fesul band',
     colBand: 'Band',
     colAmount: 'Swm a drethir',
@@ -260,7 +260,7 @@ export const SALARY_UI = {
       'Basic rate': 'Cyfradd sylfaenol',
       'Intermediate rate': 'Cyfradd ganolradd',
       'Higher rate': 'Cyfradd uwch',
-      'Advanced rate': 'Cyfradd uwch ychwanegol', // CHECK: Scotland's "advanced rate"
+      'Advanced rate': 'Cyfradd uwch ychwanegol',
       'Additional rate': 'Cyfradd ychwanegol',
       'Top rate': 'Cyfradd uchaf'
     } as Record<string, string>,
@@ -298,13 +298,13 @@ export const WELSH_WORDS_UI = {
     placeholder: 'e.e. llyfr',
     accents: 'Ychwanegu llythyren ag acen',
     welshTiles: "Cyfrif ch, dd, ff, ng, ll, ph, rh a th fel un llythyren yr un, fel yn yr wyddor Gymraeg",
-    tilesHint: "Wedi'i theipio gyda'i gilydd, mae llythyren ddwbl yn un deilsen (ll). I'w cadw'n ddwy deilsen, rhowch gysylltnod rhyngddynt (l-l).", // CHECK: "teilsen" for a game tile
+    tilesHint: "Wedi'i theipio gyda'i gilydd, mae llythyren ddwbl yn un deilsen (ll). I'w cadw'n ddwy deilsen, rhowch gysylltnod rhyngddynt (l-l).",
     useAll: "Dangos dim ond geiriau sy'n defnyddio pob llythyren",
     find: 'Chwilio am eiriau',
     empty: 'Rhowch rai llythrennau yn gyntaf.',
     searching: 'Yn chwilio…',
     none: "Dim geiriau'n cyfateb.",
-    found: (n: number) => (n === 1 ? 'Wedi dod o hyd i 1 gair.' : `Wedi dod o hyd i ${n.toLocaleString('cy-GB')} o eiriau.`), // CHECK: number + "o eiriau"
+    found: (n: number) => (n === 1 ? 'Wedi dod o hyd i 1 gair.' : `Wedi dod o hyd i ${n.toLocaleString('cy-GB')} o eiriau.`),
     more: (n: number) => `a ${n.toLocaleString('cy-GB')} arall`,
     loadError: "Methu llwytho'r rhestr eiriau. Rhowch gynnig arall arni.",
     group: (n: number) => `${n} llythyren`,
